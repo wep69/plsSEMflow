@@ -4,7 +4,14 @@
 \alias{pls_predict}
 \title{Cross-validated construct prediction}
 \usage{
-pls_predict(fit, folds = 10L, repeats = 10L, seed = NULL)
+pls_predict(
+  fit,
+  folds = 10L,
+  repeats = 10L,
+  seed = NULL,
+  cluster = NULL,
+  lang = c("en", "pt")
+)
 }
 \arguments{
 \item{fit}{Native fitted model.}
@@ -14,10 +21,31 @@ pls_predict(fit, folds = 10L, repeats = 10L, seed = NULL)
 \item{repeats}{Number of repeated random fold assignments.}
 
 \item{seed}{Optional seed.}
+
+\item{cluster}{Optional independent-unit column in native analysis data.}
+
+\item{lang}{Language of interpretive text, en or pt.}
 }
 \value{
-Prediction metrics at the construct-score level.
+Prediction metrics at the construct-score level, fold assignments and cautions.
 }
 \description{
-Cross-validated construct prediction
+Native prediction targets standardized construct scores using direct
+antecedents and a manifest-level linear benchmark. It is not full
+indicator-level PLSpredict. Q2_score compares pooled squared errors with
+training-mean predictions. With cluster, folds keep entire units together.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+pred <- pls_predict(fit, folds = 5L, repeats = 2L, seed = 1L)
+pred$summary
+pred_pt <- pls_predict(fit, folds = 5L, repeats = 2L, seed = 1L, lang = "pt")
+pred_pt$cautions
 }

@@ -19,5 +19,24 @@ pls_micom(fit, R = 4999L, seed = NULL, ...)
 MICOM result.
 }
 \description{
-Run MICOM using cSEM
+Adapter around \code{cSEM::testMICOM()} for a multigroup cSEM fit, for example
+estimated with \code{pls_fit(..., engine = "cSEM", .id = "system")}.
+}
+\details{
+Assess configural invariance qualitatively before testing. Permutation assumes exchangeable independent units; no cluster-aware MICOM is implemented.
+}
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  fit_group <- pls_fit(m, d, engine = "cSEM", .id = "system")
+  pls_micom(fit_group, R = 99, seed = 1)
+}
 }

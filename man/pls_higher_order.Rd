@@ -24,5 +24,12 @@ pls_higher_order(
 A higher-order construct specification.
 }
 \description{
-Define a higher-order construct
+Creates a second-order construct whose dimensions are lower-order
+constructs declared in the same measurement model. Backend support for
+the chosen \code{approach} varies; see \code{\link[=pls_fit]{pls_fit()}}.
+}
+\examples{
+quality <- pls_higher_order("QUALITY", c("SOIL", "NUTR"))
+quality$indicators
+quality$approach
 }

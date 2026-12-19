@@ -190,3 +190,31 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Unified backend point tables
+
+External first-order continuous results retain their engine scale and orientation.
+Point extraction does not establish statistical equivalence. The separate cSEM interval interface is described below.
+Os resultados preservam a escala e a orientação do motor; confira a admissibilidade.
+
+```{r backend-08a, eval=FALSE}
+# fit: a single fitted model from a supported backend
+pls_backend_table(fit, "paths")
+pls_capabilities()
+```
+
+## Backend diagnostic scope
+
+Input diagnostics require complete finite continuous indicators. Alpha uses
+raw indicators, HTMT absolute correlations, and HTMT2 positive correlations.
+The measurement sample of external engines is not inferred. Effects use products
+and sums of the original path coefficients; no shared scale is imposed.
+Diagnósticos dos dados fornecidos não certificam a amostra efetiva do motor.
+Intervalos cSEM são marginais; confira admissibilidade e unidades independentes.
+
+```{r backend-08b, eval=FALSE}
+pls_backend_assess(fit)
+pls_backend_table(fit, "effects")
+# cSEM fit and bootstrap from the same fit; percentile or basic only
+pls_backend_interval(fit, boot)
+```

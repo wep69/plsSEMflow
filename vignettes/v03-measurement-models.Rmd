@@ -1,8 +1,8 @@
 ---
-title: "Measurement Models: Reflective and Composite"
+title: "Reflective and Composite Measurement Models"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Measurement Models: Reflective and Composite}
+  %\VignetteIndexEntry{Reflective and Composite Measurement Models}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -190,3 +190,20 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Interpretação e incerteza do modelo de medição
+
+Os dados didáticos são simulados. HTMT2 utiliza correlações estritamente positivas; não há recodificação automática. Fornell-Larcker no motor nativo usa correlações de escores e AVE descritiva, não correlações de fatores comuns. Os limiares não determinam exclusão automática.
+
+```{r measurement-interpretation-03a, eval=FALSE}
+# After fitting the simulated soil model above
+pt <- pls_measurement_interpret(fit, lang="pt")
+pt$table
+pt$cautions
+en <- pls_measurement_interpret(fit, lang="en", htmt_ref=.85)
+en$table
+# Only when rows are independent
+ci <- pls_measurement_interpret(fit, lang="pt", R=4999L, seed=260819)
+ci$htmt_intervals
+# For repeated measurements use unit="cluster" and the actual cluster column.
+```

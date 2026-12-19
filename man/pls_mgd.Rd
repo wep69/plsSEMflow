@@ -28,3 +28,17 @@ passing a single fitted model makes cSEM answer "At least two groups
 required". The signature mirrors \code{\link[=pls_mga]{pls_mga()}}, which does the same split with
 the native engine.
 }
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  pls_mgd(m, d, group = "system")
+}
+}

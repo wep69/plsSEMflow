@@ -1,4 +1,6 @@
-# plsSEMflow 0.1.0.9000 implementation summary
+# Historical implementation summary for plsSEMflow 0.1.0.9000
+
+Historical record only. See NEWS.md and the current implementation matrix and API conventions for subsequent changes.
 
 ## Scope
 

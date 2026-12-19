@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Validação no PC local</title><desc id="desc">Critérios para liberar a versão candidata 0.1.0.9030. Integridade: Verifique manifesto SHA-256 e mantenha cópia da fonte original. Construção e instalação: Regere documentação roxygen2; construa e instale o pacote isoladamente. Testes e check: Execute testthat e R CMD check --as-cran. Revise erros, warnings, notes e skips. Validação científica: Compare motores e simule cenários com N pequeno. Registre falhas e cobertura. Documentação e exportação: Compile vinhetas e pkgdown. Inspecione tabelas, imagens, HTML e slides. Liberação: Revise métodos pendentes, autoria e escopo. Só então decidir submissão ao CRAN. Fonte: VALIDADOR_WINDOWS e RELEASE_SCOPE_2026. Nenhum check em R foi executado neste ambiente.</desc>
+<rect width="1600" height="1100" fill="#f4f7f5"/>
+<rect width="1600" height="230" fill="#123c42"/>
+<rect x="68" y="50" width="7" height="126" rx="3" fill="#efb76d"/>
+<text x="94" y="71" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#b9dbd6" >plsSEMflow  •  GUIA VISUAL  •  0.1.0.9030</text>
+<text x="94" y="137" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#ffffff" >Validação no PC local</text>
+<text x="94" y="185" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0efeb" >Critérios para liberar a versão candidata 0.1.0.9030</text>
+<rect x="68" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="313" r="31" fill="#16736f"/>
+<text x="123" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="171" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Integridade</text>
+<text x="171" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Verifique manifesto SHA-256 e mantenha cópia da</text>
+<text x="171" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >fonte original.</text>
+<rect x="815" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="313" r="31" fill="#16736f"/>
+<text x="870" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">02</text>
+<text x="918" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Construção e instalação</text>
+<text x="918" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Regere documentação roxygen2; construa e instale</text>
+<text x="918" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >o pacote isoladamente.</text>
+<rect x="68" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="540" r="31" fill="#16736f"/>
+<text x="123" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">03</text>
+<text x="171" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Testes e check</text>
+<text x="171" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Execute testthat e R CMD check --as-cran. Revise</text>
+<text x="171" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >erros, warnings, notes e skips.</text>
+<rect x="815" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="540" r="31" fill="#16736f"/>
+<text x="870" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">04</text>
+<text x="918" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Validação científica</text>
+<text x="918" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Compare motores e simule cenários com N pequeno.</text>
+<text x="918" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Registre falhas e cobertura.</text>
+<rect x="68" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="767" r="31" fill="#16736f"/>
+<text x="123" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">05</text>
+<text x="171" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Documentação e exportação</text>
+<text x="171" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Compile vinhetas e pkgdown. Inspecione tabelas,</text>
+<text x="171" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >imagens, HTML e slides.</text>
+<rect x="815" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="767" r="31" fill="#16736f"/>
+<text x="870" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">06</text>
+<text x="918" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Liberação</text>
+<text x="918" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Revise métodos pendentes, autoria e escopo. Só</text>
+<text x="918" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >então decidir submissão ao CRAN.</text>
+<rect x="0" y="962" width="1600" height="138" fill="#e3eeea"/>
+<text x="68" y="1001" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#16736f" >NOTA METODOLÓGICA</text>
+<text x="68" y="1034" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#29424a" >Fonte: VALIDADOR_WINDOWS e RELEASE_SCOPE_2026. Nenhum check em R foi executado neste ambiente.</text>
+</svg>

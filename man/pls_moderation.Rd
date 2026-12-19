@@ -24,5 +24,10 @@ pls_moderation(
 A moderation specification.
 }
 \description{
-Define moderation
+Declares an interaction in which a moderator construct changes the effect
+of a predictor construct on an outcome construct.
+}
+\examples{
+mod <- pls_moderation("NUTR", "SOIL", "YIELD")
+mod$method
 }

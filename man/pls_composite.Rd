@@ -17,5 +17,12 @@ pls_composite(name, indicators, mode = c("B", "A"))
 A measurement-construct specification.
 }
 \description{
-Define a composite construct
+Creates a composite measurement specification formed by its indicators.
+Mode B (regression weights) is the default; use \code{mode = "A"} for
+correlation weights.
+}
+\examples{
+mgmt <- pls_composite("MGMT", c("planning", "timing", "records"))
+mgmt$type
+mgmt$mode
 }

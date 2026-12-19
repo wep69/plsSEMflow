@@ -14,5 +14,13 @@ pls_measurement(...)
 A measurement model.
 }
 \description{
-Combine measurement specifications
+Collects construct specifications into the measurement part of a model
+built with \code{\link[=pls_model]{pls_model()}}.
+}
+\examples{
+meas <- pls_measurement(
+  pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+  pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+)
+vapply(meas$constructs, `[[`, character(1), "name")
 }

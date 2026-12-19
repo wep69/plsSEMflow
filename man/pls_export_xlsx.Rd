@@ -11,6 +11,23 @@ pls_export_xlsx(table, file)
 
 \item{file}{Output file.}
 }
+\value{
+The output file path, invisibly.
+}
 \description{
-Export a table to XLSX
+Writes a data frame to an XLSX workbook using the optional openxlsx package.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+tab <- pls_table(fit, component = "paths")
+if (requireNamespace("openxlsx", quietly = TRUE)) {
+  pls_export_xlsx(tab, tempfile(fileext = ".xlsx"))
+}
 }

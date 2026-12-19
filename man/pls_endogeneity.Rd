@@ -20,3 +20,11 @@ instrument information at estimation time, not at test time. There is
 therefore no argument to \code{pls_endogeneity()} that can supply instruments
 after the fact; the fit must already contain them.
 }
+\examples{
+\dontrun{
+# Requires a cSEM fit estimated with instruments declared at estimation
+# time; the pls_fit() specification DSL does not declare instruments, so
+# no self-contained example can construct the required fit.
+pls_endogeneity(fit_instrumented)
+}
+}

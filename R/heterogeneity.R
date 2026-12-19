@@ -20,6 +20,19 @@
 #' @param ... Additional arguments passed to `plspm::rebus.pls()`.
 #' @return A `plssem_heterogeneity` object containing the backend result and
 #'   analysis metadata.
+#' @examples
+#' if (requireNamespace("plspm", quietly = TRUE)) {
+#'   d <- pls_data("soil_crop")
+#'   m <- pls_model(
+#'     pls_measurement(
+#'       pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'       pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'       pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'     pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#'   fit_plspm <- pls_fit(m, d, engine = "plspm")
+#'   het <- pls_rebus(fit_plspm, data = d, n_classes = 2)
+#'   het$method
+#' }
 #' @export
 pls_rebus <- function(fit, data = NULL, n_classes = NULL,
                       stop_crit = 0.005, iter_max = 100L, ...) {
@@ -76,12 +89,26 @@ pls_rebus <- function(fit, data = NULL, n_classes = NULL,
 
 #' Route an unobserved-heterogeneity workflow
 #'
+#' Runs REBUS through the `plspm` backend, or returns an explicit
+#' external-workflow descriptor for FIMIX and PLS-POS.
+#'
 #' @param fit Fitted PLS-SEM model.
 #' @param method Heterogeneity method. `REBUS` is executable through plspm.
 #'   `FIMIX` and `PLS-POS` are registered as external specialist workflows
 #'   because no stable open R backend is assumed by plsSEMflow.
 #' @param ... Additional method-specific arguments.
 #' @return A heterogeneity result or an explicit external-workflow descriptor.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' # FIMIX is registered as an external specialist workflow.
+#' pls_heterogeneity(fit, method = "FIMIX")
 #' @export
 pls_heterogeneity <- function(fit, method = c("REBUS", "FIMIX", "PLS-POS"), ...) {
   method <- match.arg(method)
@@ -103,8 +130,26 @@ pls_heterogeneity <- function(fit, method = c("REBUS", "FIMIX", "PLS-POS"), ...)
 }
 
 #' Print a heterogeneity result
+#'
+#' Prints the method, engine, and interpretation note of a
+#' `plssem_heterogeneity` object.
+#'
 #' @param x A `plssem_heterogeneity` object.
 #' @param ... Unused.
+#' @return Invisibly returns `x`.
+#' @examples
+#' if (requireNamespace("plspm", quietly = TRUE)) {
+#'   d <- pls_data("soil_crop")
+#'   m <- pls_model(
+#'     pls_measurement(
+#'       pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'       pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'       pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'     pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#'   fit_plspm <- pls_fit(m, d, engine = "plspm")
+#'   het <- pls_rebus(fit_plspm, data = d, n_classes = 2)
+#'   print(het)
+#' }
 #' @export
 print.plssem_heterogeneity <- function(x, ...) {
   cat("<plsSEMflow heterogeneity analysis>\n")
@@ -114,8 +159,23 @@ print.plssem_heterogeneity <- function(x, ...) {
 }
 
 #' Print an external specialist workflow descriptor
+#'
+#' Prints the method and the external-workflow message of a
+#' `plssem_external_workflow` object.
+#'
 #' @param x A `plssem_external_workflow` object.
 #' @param ... Unused.
+#' @return Invisibly returns `x`.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' print(pls_heterogeneity(fit, method = "PLS-POS"))
 #' @export
 print.plssem_external_workflow <- function(x, ...) {
   cat("<plsSEMflow external specialist workflow>\n")

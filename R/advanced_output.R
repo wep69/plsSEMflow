@@ -12,6 +12,13 @@
 #' @param width,height Figure size in inches.
 #' @param dpi Raster resolution.
 #' @return A ggplot object.
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   x <- data.frame(term = c("predictor", "interaction"),
+#'                   estimate = c(0.30, 0.20),
+#'                   conf_low = c(0.10, 0.02), conf_high = c(0.50, 0.38))
+#'   pls_plot_coefficients(x)
+#' }
 #' @export
 pls_plot_coefficients <- function(x, term = NULL, title = NULL, file = NULL,
                                   width = 8, height = 5, dpi = 600) {
@@ -36,11 +43,26 @@ pls_plot_coefficients <- function(x, term = NULL, title = NULL, file = NULL,
 
 #' Plot native two-group MGA differences with bootstrap intervals
 #'
+#' Plots the between-group path differences from `pls_mga()` with their
+#' bootstrap percentile intervals.
+#'
 #' @param x Result from `pls_mga()`.
 #' @param file Optional output filename.
 #' @param width,height Size in inches.
 #' @param dpi Raster resolution.
 #' @return A ggplot object.
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   d <- pls_data("soil_crop")
+#'   m <- pls_model(
+#'     pls_measurement(
+#'       pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'       pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'       pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'     pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#'   mga <- pls_mga(m, d, group = "system", R = 49, seed = 1)
+#'   pls_plot_mga(mga)
+#' }
 #' @export
 pls_plot_mga <- function(x, file=NULL, width=8, height=5, dpi=600) {
   if (!inherits(x,"plssem_mga")) .pls_abort("x must be returned by pls_mga().")
@@ -60,10 +82,21 @@ pls_plot_mga <- function(x, file=NULL, width=8, height=5, dpi=600) {
 
 #' Publication table for advanced coefficient results
 #'
+#' Returns a coefficient table as a data frame, or formatted as markdown,
+#' `gt`, or `flextable` when the corresponding package is available.
+#'
 #' @param x A coefficient data frame or `plssem_mga` result.
 #' @param format Output format.
 #' @param digits Display digits.
 #' @return A data frame or formatted table.
+#' @examples
+#' x <- data.frame(term = c("predictor", "interaction"),
+#'                 estimate = c(0.30, 0.20),
+#'                 conf_low = c(0.10, 0.02), conf_high = c(0.50, 0.38))
+#' pls_table_advanced(x)
+#' if (requireNamespace("knitr", quietly = TRUE)) {
+#'   pls_table_advanced(x, format = "markdown")
+#' }
 #' @export
 pls_table_advanced <- function(x, format=c("data.frame","markdown","gt","flextable"), digits=3L) {
   format <- match.arg(format)
@@ -78,8 +111,23 @@ pls_table_advanced <- function(x, format=c("data.frame","markdown","gt","flextab
 }
 
 #' Print native MGA result
+#'
+#' Prints the groups, bootstrap replications per group, and the comparison
+#' table of a `plssem_mga` object.
+#'
 #' @param x A `plssem_mga` object.
 #' @param ... Unused.
+#' @return Invisibly returns `x`.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' mga <- pls_mga(m, d, group = "system", R = 49, seed = 1)
+#' print(mga)
 #' @export
 print.plssem_mga <- function(x, ...) {
   cat("<plsSEMflow multigroup bootstrap comparison>\n")

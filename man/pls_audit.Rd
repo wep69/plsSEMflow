@@ -15,5 +15,23 @@ pls_audit(x, data = NULL)
 A structured audit with issues, warnings and contextual notes.
 }
 \description{
-Audit a PLS-SEM specification or fitted model
+Runs automated specification and data checks (indicator counts, missing
+data, sample size flags) and, for a native fit, estimation diagnostics
+(convergence, loadings, reliability, HTMT and VIF), returning issues,
+warnings and contextual notes. The audit flags points for judgement; it
+does not delete indicators or certify the model.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+pls_audit(m, data = d)
+fit <- pls_fit(m, d, engine = "native")
+pls_audit(fit)
 }

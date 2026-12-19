@@ -15,5 +15,31 @@ pls_nonlinear_effects(fit, ...)
 Backend nonlinear-effects result.
 }
 \description{
-Nonlinear effects analysis using cSEM
+Adapter around \code{cSEM::doNonlinearEffectsAnalysis()} for a cSEM-backed fit
+whose specification contains nonlinear (for example moderation) terms.
+}
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  m_nl <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "YIELD"), pls_path("NUTR", "YIELD"),
+                   pls_moderation("SOIL", "NUTR", "YIELD",
+                                  method = "two_stage"))
+  )
+  fit_nl <- pls_fit(m_nl, d, engine = "cSEM")
+  pls_nonlinear_effects(fit_nl)
+}
 }

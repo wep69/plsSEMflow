@@ -190,3 +190,15 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Declared dependence and unit means
+
+```{r design-09a-multilevel, eval=FALSE}
+a <- pls_design_audit(d,unit=c("block","plot"),cluster="block",occasion="day")
+a$counts
+means <- pls_aggregate_units(a,c("x","y"),acknowledge=TRUE)
+```
+
+A block grouping is justified only for a scientific target and sampling design
+where blocks are exchangeable. Averaging changes the estimand and does not
+fit a multilevel model. Split-plot effects can have different experimental units.

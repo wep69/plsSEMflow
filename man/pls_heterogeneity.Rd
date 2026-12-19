@@ -19,5 +19,18 @@ because no stable open R backend is assumed by plsSEMflow.}
 A heterogeneity result or an explicit external-workflow descriptor.
 }
 \description{
-Route an unobserved-heterogeneity workflow
+Runs REBUS through the \code{plspm} backend, or returns an explicit
+external-workflow descriptor for FIMIX and PLS-POS.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+# FIMIX is registered as an external specialist workflow.
+pls_heterogeneity(fit, method = "FIMIX")
 }

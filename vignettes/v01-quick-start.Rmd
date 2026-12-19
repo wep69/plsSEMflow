@@ -1,8 +1,8 @@
 ---
-title: "Quick Start: Soil Quality to Crop Yield"
+title: "Quick Start from Soil Quality to Crop Yield"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Quick Start: Soil Quality to Crop Yield}
+  %\VignetteIndexEntry{Quick Start from Soil Quality to Crop Yield}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

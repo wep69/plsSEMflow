@@ -24,7 +24,7 @@ pls_plot(
 
 \item{type}{Plot type: paths, loadings, weights, bootstrap, htmt, prediction, or r2. Use \code{pls_plot_coefficients()} for moderation/nonlinear coefficient results and \code{pls_plot_mga()} for multigroup differences.}
 
-\item{boot}{\code{FALSE}, \code{TRUE}, or a \code{plssem_bootstrap} object. When \code{TRUE}, the plot computes user-controlled bootstrap intervals.}
+\item{boot}{\code{FALSE}, \code{TRUE}, \code{NULL} (reuse attached bootstrap), or a \code{plssem_bootstrap} object. When \code{TRUE}, the plot computes user-controlled bootstrap intervals.}
 
 \item{R}{Number of bootstrap replications when \code{boot=TRUE}.}
 
@@ -43,8 +43,25 @@ pls_plot(
 \item{...}{Additional plot-specific arguments.}
 }
 \value{
-A ggplot object when ggplot2 is available, otherwise a base plotting result.
+A ggplot object. Requires the optional ggplot2 package.
 }
 \description{
-Publication-oriented PLS-SEM plots
+Builds a ggplot figure for paths, loadings, weights, bootstrap intervals, HTMT, prediction, or R2 from a native fit.
+}
+\details{
+Bootstrap objects must match the fitted model. Legacy plots require a native fit.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  p_paths <- pls_plot(fit, type = "paths")
+  p_loadings <- pls_plot(fit, type = "loadings")
+}
 }

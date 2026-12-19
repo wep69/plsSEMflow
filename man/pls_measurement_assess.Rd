@@ -10,8 +10,32 @@ pls_measurement_assess(fit)
 \item{fit}{Fitted model.}
 }
 \value{
-List with loadings, reliability, AVE, HTMT, and formative VIF where applicable.
+List with loadings, reliability, AVE, HTMT, HTMT2, score-based Fornell-Larcker, cross-loadings, formative VIF and diagnostic metadata where applicable.
 }
 \description{
-Assess the measurement model
+Computes measurement-model diagnostics (loadings, reliability, AVE,
+HTMT/HTMT2, Fornell-Larcker, cross-loadings, and formative VIF) for a
+fitted model.
+}
+\details{
+Native reliability and AVE are descriptive score-based diagnostics.
+Single-indicator reliability and AVE, and undefined off-diagonal HTMT, are NA.
+HTMT2 requires strictly positive correlations for each pair; Fornell-Larcker
+uses native score correlations, not corrected common-factor correlations.
+Infinite VIF indicates numerical collinearity; NA indicates undefined variance.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+ma <- pls_measurement_assess(fit)
+ma$reliability
+ma$htmt
 }

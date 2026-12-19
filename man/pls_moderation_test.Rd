@@ -36,5 +36,17 @@ pls_moderation_test(
 Moderation estimates and optional bootstrap interval.
 }
 \description{
-Two-stage score-based moderation sensitivity analysis
+Regresses the outcome construct score on predictor, moderator, and their
+product, with an optional bootstrap interval for each coefficient.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+pls_moderation_test(fit, "SOIL", "NUTR", "YIELD", R = 49, seed = 1)
 }

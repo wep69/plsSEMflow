@@ -17,7 +17,32 @@ pls_cvpat(fit, fit2 = NULL, ...)
 Backend test result.
 }
 \description{
-CVPAT is a \emph{predictive} validity test and therefore needs two models: one
-estimated on an earlier stage of the data and one on a later stage.
+CVPAT compares predictive losses of two models evaluated on the same data.
+Earlier and later stages of different data sets are not the intended comparison.
 \code{cSEM::testCVPAT()} takes both as \code{.object1} and \code{.object2}.
+}
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  m2 <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"),
+                   pls_path("SOIL", "YIELD"))
+  )
+  fit1 <- pls_fit(m, d, engine = "cSEM")
+  fit2 <- pls_fit(m2, d, engine = "cSEM")
+  pls_cvpat(fit1, fit2)
+}
 }

@@ -15,5 +15,25 @@ pls_ipma(fit, ...)
 IPMA result.
 }
 \description{
-Importance-performance map analysis using cSEM
+Adapter around \code{cSEM::doIPMA()} for a single-group cSEM-backed fit. Use
+\code{\link[=pls_ipma_table]{pls_ipma_table()}} to extract a publication table from the result.
+}
+\details{
+Verify theoretical indicator scales and orientation before analysis. No automatic scaling or uncertainty; use \code{\link[=pls_ipma_table]{pls_ipma_table()}} for a single-group point table.
+}
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  fit_csem <- pls_fit(m, d, engine = "cSEM")
+  ipma <- pls_ipma(fit_csem)
+  ipma
+}
 }

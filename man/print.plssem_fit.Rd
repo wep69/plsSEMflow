@@ -11,6 +11,23 @@
 
 \item{...}{Unused.}
 }
+\value{
+Invisibly returns \code{x}.
+}
 \description{
-Print a fitted PLS-SEM model
+Prints the engine, estimator, and, for native fits, the number of
+observations used, convergence information, and path estimates.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+print(fit)
 }

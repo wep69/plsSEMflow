@@ -17,5 +17,20 @@ pls_bayes_compare(model, data, ...)
 A Bayesian companion fit. This is explicitly not labeled Bayesian PLS-SEM.
 }
 \description{
-Bayesian covariance-based SEM companion analysis
+Translates a reflective model to a Bayesian covariance-based SEM fitted
+with \code{blavaan}, as a companion sensitivity analysis.
+}
+\examples{
+\dontrun{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+# MCMC sampling is too slow for automated checks; run manually.
+bayes <- pls_bayes_compare(m, d, burnin = 1000, sample = 5000)
+bayes$type
+}
 }

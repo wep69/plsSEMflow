@@ -12,7 +12,11 @@ pls_bootstrap(
   interval = c("percentile", "basic", "bca"),
   unit = c("case", "cluster"),
   cluster = NULL,
-  parallel = FALSE
+  parallel = FALSE,
+  extended = FALSE,
+  min_valid = NULL,
+  min_valid_fraction = NULL,
+  max_paths = 10000L
 )
 }
 \arguments{
@@ -36,10 +40,45 @@ next to the interval: a cluster bootstrap over very few groups can give a
 \strong{narrower} interval than the case bootstrap rather than a wider one.}
 
 \item{parallel}{Logical; native parallelization is currently not automatic.}
+
+\item{extended}{Logical; include alpha, rhoC, AVE, HTMT, HTMT2, endogenous
+R2, adjusted R2, fixed-score f2, specific and aggregate indirect and total
+effects in the same native resampling run. Default FALSE preserves the
+original parameter families.}
+
+\item{min_valid}{Minimum finite draws for an interval; NULL uses 20 for
+extended runs or 2 for legacy runs.}
+
+\item{min_valid_fraction}{Minimum fraction of finite draws; NULL uses .90
+for extended runs or zero for legacy runs.}
+
+\item{max_paths}{Maximum number of directed routes for extended runs.}
 }
 \value{
-A \code{plssem_bootstrap} object containing draws and confidence intervals.
+A \code{plssem_bootstrap} object containing draws, confidence intervals,
+per-replicate and jackknife diagnostics, and resampling metadata.
 }
 \description{
-Bootstrap a fitted PLS-SEM model
+Resamples cases or clusters from a fitted native model and computes percentile, basic, or BCa intervals for paths, loadings, and weights (optionally extended diagnostics).
+}
+\details{
+Extended intervals are marginal and conditional on finite refits;
+HTMT and HTMT2 here are also conditional on successful model refits. For
+correlation-only resampling see pls_measurement_interpret(). Undefined
+statistics are not replaced. BCa deletes one resampling unit at a time;
+cluster BCa is experimental and needs coverage validation, especially for
+unequal or few clusters. Basic intervals can extend beyond natural bounds.
+No truncation, automatic deletion, or guarantee of small-sample coverage.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+boot <- pls_bootstrap(fit, R = 99L, seed = 1L)
+boot$table[boot$table$component == "path", ]
 }

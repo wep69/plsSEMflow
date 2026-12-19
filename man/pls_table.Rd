@@ -22,7 +22,7 @@ pls_table(
 
 \item{component}{paths, loadings, weights, reliability, htmt, r2, f2, vif, or audit.}
 
-\item{boot}{\code{FALSE}, \code{TRUE}, or bootstrap object. Paths/loadings/weights can include bootstrap CIs.}
+\item{boot}{\code{FALSE}, \code{TRUE}, \code{NULL} (reuse attached bootstrap), or bootstrap object. Native paths/loadings/weights can include bootstrap CIs. External tables are point-only (boot=FALSE).}
 
 \item{R}{User-selected bootstrap replications when \code{boot=TRUE}.}
 
@@ -40,5 +40,30 @@ pls_table(
 Formatted table or data frame.
 }
 \description{
-Create publication-oriented tables
+Extracts a publication-oriented table (paths, loadings, weights, reliability, HTMT, R2, f2, VIF, or audit) from a fitted model, optionally with bootstrap intervals.
+}
+\details{
+Supplied bootstrap objects must match the fitted model.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+pls_table(fit, component = "paths")
+head(pls_table(fit, component = "reliability"))
+if (requireNamespace("knitr", quietly = TRUE)) {
+  pls_table(fit, component = "paths", format = "markdown")
+}
+# gt and flextable formats need those optional packages:
+if (requireNamespace("gt", quietly = TRUE)) {
+  pls_table(fit, component = "paths", format = "gt")
+}
+if (requireNamespace("flextable", quietly = TRUE)) {
+  pls_table(fit, component = "paths", format = "flextable")
+}
 }

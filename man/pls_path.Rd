@@ -15,5 +15,9 @@ pls_path(from, to)
 A structural relation specification.
 }
 \description{
-Define a direct structural path
+Declares a directed path from a predictor construct to an outcome
+construct. Combine relations with \code{\link[=pls_structural]{pls_structural()}}.
+}
+\examples{
+pls_path("SOIL", "NUTR")
 }

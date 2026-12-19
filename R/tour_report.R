@@ -2,8 +2,13 @@
 
 #' Guided PLS-SEM teaching tour
 #'
+#' Returns the ordered teaching steps for a PLS-SEM topic, from foundations to reviewer checks.
+#'
 #' @param topic Topic name.
 #' @return Ordered teaching steps and suggested functions.
+#' @examples
+#' pls_tour("foundations")
+#' pls_tour("bootstrap")
 #' @export
 pls_tour <- function(topic=c("foundations","measurement","structural","bootstrap","mediation","moderation","prediction","multigroup","nonlinear","multilevel","bayesian","reviewer")){
   topic<-match.arg(topic)
@@ -25,14 +30,31 @@ pls_tour <- function(topic=c("foundations","measurement","structural","bootstrap
 
 #' Write a reproducible Markdown report skeleton
 #'
+#' Writes a Markdown report skeleton with the model specification, estimation settings, and section prompts for a fitted model.
+#'
 #' @param fit Fitted model.
 #' @param file Output Markdown filename.
 #' @param title Report title.
 #' @param boot Optional bootstrap object.
 #' @return Output path invisibly.
+#' @details Supplied or attached bootstrap objects must match the fitted model.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' boot <- pls_bootstrap(fit, R = 49L, seed = 1L)
+#' f <- tempfile(fileext = ".md")
+#' pls_report(fit, file = f, boot = boot)
+#' readLines(f, n = 3L)
 #' @export
 pls_report <- function(fit,file="plssemflow_report.md",title="PLS-SEM analysis",boot=NULL){
   .pls_check_fit(fit); if(is.null(boot))boot<-fit$bootstrap
+  if(!is.null(boot)) .pls_check_boot_reference(fit,boot)
   lines<-c(paste0("# ",title),"","## Scientific question","Describe the agronomic mechanism and why each path was specified.","","## Data and unit of observation",paste0("Observations: ",nrow(fit$data)),"","## Model specification","```",pls_syntax(fit$model),"```","","## Estimation",paste0("Engine: `",fit$engine,"`; estimator: `",fit$estimator,"`."),"","## Measurement model","Report construct conceptualization, loadings/weights, reliability/AVE where appropriate, formative VIF and discriminant validity.","","## Structural model","Report path estimates, R2, f2 and collinearity.","","## Bootstrap uncertainty",if(is.null(boot))"Bootstrap not attached. Choose and justify R before final inferential reporting." else paste0("Bootstrap R = ",boot$R,", method = ",boot$interval,", level = ",boot$level,"."),"","## Prediction","Report repeated cross-validation and benchmark comparison when prediction is a scientific goal.","","## Diagnostics and sensitivity","Document missing-data handling, influential observations, multigroup invariance, nonlinear sensitivity, endogeneity checks or alternative engines as relevant.","","## Figures and tables","Prefer observed information plus estimates and uncertainty; state CI method in captions.","","## Reproducibility",paste0("Generated: ",Sys.time()),paste0("R version: ",R.version.string))
   writeLines(lines,file);invisible(normalizePath(file,mustWork=FALSE))
 }

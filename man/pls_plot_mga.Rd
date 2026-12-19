@@ -19,5 +19,19 @@ pls_plot_mga(x, file = NULL, width = 8, height = 5, dpi = 600)
 A ggplot object.
 }
 \description{
-Plot native two-group MGA differences with bootstrap intervals
+Plots the between-group path differences from \code{pls_mga()} with their
+bootstrap percentile intervals.
+}
+\examples{
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+  mga <- pls_mga(m, d, group = "system", R = 49, seed = 1)
+  pls_plot_mga(mga)
+}
 }

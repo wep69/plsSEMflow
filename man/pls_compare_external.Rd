@@ -15,5 +15,24 @@ pls_compare_external(fit, external)
 Parameter comparison table.
 }
 \description{
-Compare native parameters with external results
+Merges the native structural path estimates with an external results
+table (see \code{\link[=pls_import_external]{pls_import_external()}}) by parameter label and reports the
+signed and absolute differences.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+external <- data.frame(
+  parameter = c("SOIL -> NUTR", "NUTR -> YIELD"),
+  estimate = c(0.53, 0.55)
+)
+pls_compare_external(fit, external)
 }

@@ -8,7 +8,8 @@ pls_compare_engines(
   model,
   data,
   engines = c("native", "cSEM"),
-  estimator = "PLS"
+  estimator = "PLS",
+  min_alignment = 0.8
 )
 }
 \arguments{
@@ -19,10 +20,29 @@ pls_compare_engines(
 \item{engines}{Engines to attempt.}
 
 \item{estimator}{Estimator.}
+
+\item{min_alignment}{Minimum absolute loading-vector cosine for sign alignment.}
 }
 \value{
-List of fits and status table.
+Fits, status, original and aligned path estimates, and orientation diagnostics.
 }
 \description{
-Compare engines on a common model
+Attempts each requested engine on the same model and data, recording
+failures instead of stopping, and aligns path estimates to a reference.
+}
+\details{
+Absolute differences use aligned estimates; raw differences are separate.
+Equal values do not establish equivalent estimands or measurement invariance.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+# Unavailable engines are recorded in the status table, not fatal.
+cmp <- pls_compare_engines(m, d, engines = c("native", "cSEM"))
+cmp$status
 }

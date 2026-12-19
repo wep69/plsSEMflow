@@ -13,5 +13,20 @@ pls_backend_object(fit)
 Raw backend result or native result list.
 }
 \description{
-Extract the raw backend object
+Returns the underlying estimation result (the native result list, or the
+external backend object) for backend-specific post-estimation.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+obj <- pls_backend_object(fit)
+names(obj)
 }

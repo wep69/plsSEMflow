@@ -13,3 +13,5 @@
 ^FASES_VALIDACAO\.md$
 ^env\.ps1$
 ^check_env\.R$
+
+^VALIDAR_WINDOWS\.cmd$

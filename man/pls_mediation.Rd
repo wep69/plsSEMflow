@@ -19,5 +19,11 @@ pls_mediation(from, via, to, direct = TRUE)
 A mediation specification.
 }
 \description{
-Define mediation
+Declares that the effect of an antecedent construct on an outcome passes
+through a mediator construct, optionally keeping the direct path.
+}
+\examples{
+med <- pls_mediation("SOIL", "NUTR", "YIELD")
+med$via
+med$direct
 }

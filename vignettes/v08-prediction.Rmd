@@ -190,3 +190,38 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Grouped score prediction and Q2_score
+
+For repeated measurements, keep all records from each independent plot in one
+fold. Q2_score is one minus pooled held-out squared error divided by pooled
+squared error from the training mean. It is not indicator-level PLSpredict,
+blindfolding, or a measure of causal identification. An unavailable linear
+benchmark is recorded, not silently discarded. The native approach uses observed
+direct antecedents, so it does not forecast upstream endogenous scores.
+
+```{r grouped-prediction-interface, eval=FALSE}
+# f: native main-effects fit with plot_id in its analysis data
+p <- pls_predict(f,folds=5L,repeats=3L,seed=42,cluster="plot_id",lang="pt")
+p$summary
+p$assignments
+p$cautions
+```
+
+## Training-only preprocessing
+
+The following simulated example audits missingness and prepares a split before
+estimating scaling parameters. Use the retained raw training data for PLS fitting;
+standardized matrices are diagnostics. No imputation is performed.
+
+```{r preprocess-09b-predict}
+set.seed(9024)
+a <- rnorm(24); b <- .5*a+rnorm(24)
+dp <- data.frame(x1=a+rnorm(24,sd=.2),x2=a+rnorm(24,sd=.2),
+                 y1=b+rnorm(24,sd=.2),y2=b+rnorm(24,sd=.2),plot=rep(1:12,each=2))
+mp <- pls_model(pls_measurement(pls_reflective("X",c("x1","x2")),
+  pls_reflective("Y",c("y1","y2"))),pls_structural(pls_path("X","Y")))
+pls_preprocess_audit(mp,dp,cluster="plot")$counts
+sp <- pls_preprocess_split(mp,dp,1:18,19:24,cluster="plot")
+sp$center
+```

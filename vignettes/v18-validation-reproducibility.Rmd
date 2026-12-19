@@ -221,4 +221,81 @@ val <- pls_validation_case(
 val$table
 ```
 
+The `generator_coefficient` column records the unstandardized input. `truth` is the population standardized latent reference; `bias` and `covered` describe deviation and interval inclusion relative to that reference only. They are not evidence of calibrated coverage of PLS scores. Independent simulation repetitions and an estimand-specific target are required.
+
 When two backends estimate a genuinely comparable model, `pls_validate_cross_engine()` provides an explicit numerical-tolerance scaffold. Do not use numerical agreement as a substitute for checking whether the estimands and scaling conventions are actually the same.
+
+## Planning with limited independent units
+
+The following simulated planning scenario uses prospective path magnitudes, not estimated effects. The inverse square root approximation assumes a directional 5% test and 80% power. Thirty independent plots are not equivalent to 30 repeated measurements. A zero shortfall does not certify adequacy; use model-specific simulation and account for the design.
+
+```{r}
+pls_sample_size(c(0.2, 0.3, 0.5), n_independent = 30)
+```
+
+## Prospective small-sample assessment
+
+The following example uses simulated data and an analytical correlation matrix, not empirical agronomic evidence. The fixed penalty is a sensitivity choice, not a tuned model.
+
+```{r small-sample-ridge, eval=FALSE}
+C <- matrix(c(1,.5,.4,.5,1,.3,.4,.3,1), 3, 3,
+            dimnames=list(c("X","Z","Y"), c("X","Z","Y")))
+pls_ridge_structural(C, "Y", c("X","Z"))
+```
+
+```{r small-sample-mc, eval=FALSE}
+s <- data.frame(scenario_id="n30", truth=.3, n=30L)
+# Transparent didactic benchmark: correlation of two observed variables.
+# Fisher's z interval is not a PLS-SEM bootstrap interval.
+f <- function(s) {
+  x <- rnorm(s$n)
+  y <- s$truth*x + sqrt(1-s$truth^2)*rnorm(s$n)
+  r <- cor(x,y)
+  lim <- tanh(atanh(r)+qnorm(c(.025,.975))/sqrt(s$n-3))
+  c(estimate=r,conf_low=lim[1],conf_high=lim[2])
+}
+pls_mc_small_sample(s,f,M=100L)$summary
+```
+
+## Delete-one-unit sensitivity
+
+Simulated plot data. Use the independent experimental unit, not each repeated measurement, for deletion. The range of refitted coefficients is not a confidence interval.
+
+```{r jackknife-sensitivity, eval=FALSE}
+set.seed(260819)
+d_jack <- data.frame(plot_id=rep(seq_len(12),each=2), x=rnorm(24))
+d_jack$y <- .5*d_jack$x + rep(rnorm(12),each=2) + rnorm(24)
+m_jack <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                                  pls_composite("Y","y",mode="A")),
+                    pls_structural(pls_path("X","Y")))
+f_jack <- pls_fit(m_jack,d_jack,engine="native")
+j_jack <- pls_jackknife(f_jack,unit="cluster",cluster="plot_id")
+j_jack$summary
+j_jack$units
+```
+
+## Independent test uncertainty and group contrasts
+
+Simulated independent plots, not experimental observations. Test units must not
+be used in training or model selection. Group contrasts are exploratory and
+do not establish MICOM or calibrated significance.
+
+```{r external-uncertainty-07c, eval=FALSE}
+set.seed(719)
+d <- data.frame(plot_id=rep(seq_len(60),each=2), x=rnorm(120))
+d$y <- .5*d$x + rep(rnorm(60),each=2) + rnorm(120)
+d$group <- ifelse(d$plot_id<=30,"A","B")
+m <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                               pls_composite("Y","y",mode="A")),
+               pls_structural(pls_path("X","Y")))
+f <- pls_fit(m,d[d$plot_id<=30,],engine="native")
+u <- pls_test_uncertainty(f,d[d$plot_id>30,], independent=TRUE,
+                          cluster="plot_id", R=4999, seed=123)
+u$table
+g <- pls_mga_uncertainty(m,d,group="group",cluster="plot_id",
+                         R=4999,seed=123)
+g$comparison
+```
+
+IPMA: use the existing cSEM route and verify indicator ranges and
+orientation. Standardized path totals and observed score means are not IPMA.

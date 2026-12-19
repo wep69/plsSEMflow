@@ -2,6 +2,9 @@
 
 #' Estimate direct, indirect, and total effects
 #'
+#' Decomposes the structural paths of a native fit into direct effects and,
+#' for declared mediations, indirect and total effects.
+#'
 #' @param fit Native fit.
 #' @param boot Optional native bootstrap object. When supplied, direct effects
 #'   reuse their configured bootstrap intervals and derived indirect/total
@@ -10,6 +13,19 @@
 #' @param level Confidence level for derived-effect intervals when `boot` is
 #'   supplied. Defaults to the level stored in the bootstrap object.
 #' @return Data frame of direct, indirect, and total effects.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"),
+#'                  pls_mediation("SOIL", "NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' pls_effects(fit)
+#' boot <- pls_bootstrap(fit, R = 49, seed = 1)
+#' pls_effects(fit, boot = boot)
 #' @export
 pls_effects <- function(fit, boot = NULL, level = NULL) {
   .pls_check_fit(fit)
@@ -65,6 +81,9 @@ pls_effects <- function(fit, boot = NULL, level = NULL) {
 
 #' Two-stage score-based moderation sensitivity analysis
 #'
+#' Regresses the outcome construct score on predictor, moderator, and their
+#' product, with an optional bootstrap interval for each coefficient.
+#'
 #' @param fit Native fit containing the involved constructs.
 #' @param predictor Predictor construct.
 #' @param moderator Moderator construct.
@@ -74,6 +93,16 @@ pls_effects <- function(fit, boot = NULL, level = NULL) {
 #' @param seed Optional seed.
 #' @param level Confidence level.
 #' @return Moderation estimates and optional bootstrap interval.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' pls_moderation_test(fit, "SOIL", "NUTR", "YIELD", R = 49, seed = 1)
 #' @export
 pls_moderation_test <- function(fit, predictor, moderator, outcome, boot = TRUE,
                                 R = 1999L, seed = NULL, level = 0.95) {
@@ -111,6 +140,10 @@ pls_moderation_test <- function(fit, predictor, moderator, outcome, boot = TRUE,
 }
 
 #' Score-based polynomial nonlinear sensitivity analysis
+#'
+#' Regresses the outcome construct score on a polynomial in the predictor
+#' construct score, with optional bootstrap intervals.
+#'
 #' @param fit Native fit.
 #' @param predictor Predictor construct.
 #' @param outcome Outcome construct.
@@ -119,6 +152,16 @@ pls_moderation_test <- function(fit, predictor, moderator, outcome, boot = TRUE,
 #' @param R User-selected bootstrap replications.
 #' @param seed Optional seed.
 #' @return Coefficient table.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' fit <- pls_fit(m, d, engine = "native")
+#' pls_nonlinear_test(fit, "SOIL", "YIELD", degree = 2, R = 49, seed = 1)
 #' @export
 pls_nonlinear_test <- function(fit, predictor, outcome, degree=2L, boot=TRUE, R=1999L, seed=NULL) {
   .pls_check_fit(fit); if(fit$engine!="native") .pls_abort("Native nonlinear sensitivity analysis requires engine='native'.")
@@ -133,12 +176,25 @@ pls_nonlinear_test <- function(fit, predictor, outcome, degree=2L, boot=TRUE, R=
 
 #' Native bootstrap multigroup comparison
 #'
+#' Fits the native engine separately in two groups and bootstraps the
+#' between-group difference of each structural path.
+#'
 #' @param model PLS-SEM model.
 #' @param data Data frame containing a group column.
 #' @param group Grouping column.
 #' @param R User-selected bootstrap replications per group.
 #' @param seed Optional seed.
 #' @return Group-specific paths and bootstrap differences.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+#' mga <- pls_mga(m, d, group = "system", R = 49, seed = 1)
+#' mga$comparison
 #' @export
 pls_mga <- function(model, data, group, R=1999L, seed=NULL) {
   if(!group %in% names(data)) .pls_abort("Unknown group column.")

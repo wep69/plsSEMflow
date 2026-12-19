@@ -17,5 +17,11 @@ bioinput_adoption, multilevel_farms, or ordinal_soil_health.}
 A data frame. All bundled datasets are simulated teaching data and are not field evidence.
 }
 \description{
-Load a frozen agronomic teaching dataset
+Loads one of the simulated agronomic datasets bundled with the package.
+See \code{\link[=pls_datasets]{pls_datasets()}} for the available keys and their intended use.
+}
+\examples{
+d <- pls_data("soil_crop")
+dim(d)
+names(d)
 }

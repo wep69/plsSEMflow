@@ -15,5 +15,13 @@ pls_reflective(name, indicators)
 A measurement-construct specification.
 }
 \description{
-Define a reflective construct
+Creates a Mode A (reflective) measurement specification in which the
+indicators are treated as manifestations of the construct. Combine it
+with other constructs using \code{\link[=pls_measurement]{pls_measurement()}}.
+}
+\examples{
+soil <- pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc"))
+soil$name
+soil$indicators
+soil$mode
 }

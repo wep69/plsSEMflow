@@ -6,6 +6,14 @@
 \usage{
 pls_datasets()
 }
+\value{
+A data frame with one row per dataset and columns \code{name},
+\code{primary_use}, and \code{context}.
+}
 \description{
-Describe bundled agronomic teaching datasets
+Lists the simulated teaching datasets bundled with the package, their
+primary use, and their agronomic context. Load one with \code{\link[=pls_data]{pls_data()}}.
+}
+\examples{
+pls_datasets()
 }

@@ -15,5 +15,21 @@ pls_csem_assess(fit, ...)
 cSEM assessment object.
 }
 \description{
-Run cSEM post-estimation assessment
+Thin adapter around \code{cSEM::assess()} for a fit estimated with
+\code{engine = "cSEM"}; the backend assessment object is returned unchanged.
+}
+\examples{
+if (requireNamespace("cSEM", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  fit_csem <- pls_fit(m, d, engine = "cSEM")
+  pls_csem_assess(fit_csem)
+}
 }

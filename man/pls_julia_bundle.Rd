@@ -21,3 +21,17 @@ Writes data and a lavaan-like reflective-model syntax that can be translated
 to \code{StructuralEquationModels.jl}. This is a SEM comparison bridge and is not
 represented as a PLS-SEM estimator.
 }
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+dir <- file.path(tempdir(), "plssem_julia_bundle")
+pls_julia_bundle(m, d, dir = dir)
+list.files(dir)
+}

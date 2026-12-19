@@ -23,5 +23,17 @@ write \verb{=~}; structural and measurement lines are the same in all three.}
 Character string containing model syntax.
 }
 \description{
-Convert a specification to backend syntax
+Translates a \code{plssem_model} into the text syntax understood by external
+backends, without estimating anything.
+}
+\examples{
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+cat(pls_syntax(m), "\n")
 }

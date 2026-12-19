@@ -190,3 +190,43 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Planning with limited independent units
+
+The following simulated planning scenario uses prospective path magnitudes, not estimated effects. The inverse square root approximation assumes a directional 5% test and 80% power. Thirty independent plots are not equivalent to 30 repeated measurements. A zero shortfall does not certify adequacy; use model-specific simulation and account for the design.
+
+```{r}
+pls_sample_size(c(0.2, 0.3, 0.5), n_independent = 30)
+```
+
+## Extended uncertainty on common resamples
+
+The opt-in native mode recomputes measurement and structural diagnostics and path products within each successful aligned refit. For correlations alone, use `pls_measurement_interpret()` instead. The following example uses the simulated teaching fit; 99 draws illustrate the interface only.
+
+```{r, eval=FALSE}
+b <- pls_bootstrap(fit, R=99, seed=123, extended=TRUE)
+pls_boot_ci(b, component=c("HTMT", "HTMT2", "R2", "f2", "total"))
+pls_publication_table(fit, "bootstrap_diagnostics", boot=b, lang="pt")
+head(b$replicate_diagnostics)
+```
+
+Em português: examine o número de unidades independentes e a proporção de réplicas válidas. Os intervalos ampliados são marginais, condicionados às réplicas finitas. Por padrão exigem 20 réplicas válidas e 90% de validade; esses limites não garantem cobertura. Para parcelas repetidas, utilize a coluna da unidade independente apropriada, nunca uma coluna fictícia. O BCa por conglomerados é experimental. O f² utiliza escores fixos dentro de cada reajuste, e o HTMT2 mantém a exigência de correlações positivas. Aumentar R não aumenta N.
+
+For final analyses, investigate endpoint stability across seeds and larger R (e.g. 4999 and 9999); study coverage with design-specific simulations. Basic intervals may extend beyond the natural parameter range and are not clipped. Degenerate BCa acceleration leads to missing limits, not fallback to another method.
+
+## Monte Carlo precision and interval stability
+
+Stored draws can be compared without refitting. Nested prefixes are dependent;
+repeat the full bootstrap with independent seeds for between-run sensitivity.
+The rank bands for percentile/basic endpoints quantify Monte Carlo precision,
+not sampling uncertainty. BCa comparisons require stored jackknife draws.
+
+```{r bootstrap-stability-07b, eval=FALSE}
+s <- pls_boot_stability(boot, lang="en")
+s$table
+pls_boot_stability(boot, methods=c("percentile","basic"))$comparison
+pls_boot_stability(boot, component="path", tolerance=.01, lang="pt")$cautions
+```
+
+A larger R cannot compensate for few independent plots or blocks. See
+`inst/validation/BOOTSTRAP_STABILITY_2026.md` for design-specific guidance.

@@ -81,3 +81,52 @@ This file records the software landscape used to design the capability registry 
 ## Design consequence
 
 The package does not force equivalence among ecosystems. A capability is routed only to an engine that actually supports the intended estimator. Python and Julia remain optional. Commercial software is never required to install or run the R core.
+
+## Update of 2026-12-15
+
+The August snapshot above is historical. The following CRAN listings were checked on 2026-12-15; these are published versions, not locally installed or tested versions.
+
+| Package | CRAN version | Source |
+|---|---|---|
+| cSEM | 0.7.1 | https://cran.r-project.org/package=cSEM |
+| seminr | 2.6.0 | https://cran.r-project.org/package=seminr |
+| plssem | 0.2.0 | https://cran.r-project.org/package=plssem |
+| plspm | 0.6.0 | https://cran.r-project.org/package=plspm |
+| gesca | 1.0.5 | https://cran.r-project.org/package=gesca |
+
+cSEM supports composite and factor approaches and an indicator-level prediction benchmark; seminr provides measurement and structural DSL, bootstrap and predictive workflows; plssem addresses categorical, nonlinear and multilevel specifications; plspm provides classical PLS-PM and nonmetric methods; gesca implements GSCA, which is a different estimand and must not be substituted for PLS-PM. Adapter compatibility remains unverified. The cSEM reference for CVPAT explicitly compares models on the same data: https://floschuberth.github.io/cSEM/reference/testCVPAT.html . The earlier/later-stage interpretation was incorrect.
+
+Other historical ecosystem entries (Python, Julia and commercial software) have not been reverified during this initial audit. They remain optional targets, not validated features.
+
+## Verified methodological starting references
+
+- Dijkstra and Henseler (2015), Consistent Partial Least Squares Path Modeling, https://doi.org/10.25300/MISQ/2015/39.2.02 . PLSc for common-factor targets, not a blanket correction for composites.
+- Henseler, Ringle and Sarstedt (2015), A new criterion for assessing discriminant validity in variance-based structural equation modeling, https://doi.org/10.1007/s11747-014-0403-8 . HTMT; Fornell-Larcker and cross-loadings are supplementary.
+- Roemer, Schuberth and Henseler (2021), HTMT2, https://doi.org/10.1108/IMDS-02-2021-0082 . Geometric means for congeneric measurement; assess sign and zero-correlation conditions.
+- Shmueli et al. (2019), Predictive model assessment in PLS-SEM, https://doi.org/10.1108/EJM-02-2019-0189 . Holdout predictions and meaningful benchmarks.
+- Liengaard et al. (2021, online 2020), Prediction Coveted, Yet Forsaken? https://doi.org/10.1111/deci.12445 . Compare paired prediction losses using common folds.
+- Zhao, Lynch and Chen (2010), Reconsidering Baron and Kenny, https://doi.org/10.1086/651257 . Classify mediation with uncertainty for direct and indirect effects.
+- Henseler, Ringle and Sarstedt (2016), Testing measurement invariance of composites using partial least squares, https://doi.org/10.1108/IMR-09-2014-0304 . MICOM before group comparison.
+- Schuberth, Henseler and Dijkstra (2018), Confirmatory Composite Analysis, https://doi.org/10.3389/fpsyg.2018.02541 . Test implications of the composite model.
+- Dul (2016), Necessary Condition Analysis, https://doi.org/10.1177/1094428115584005 . Distinct necessity estimand; not an indirect path or regression significance test.
+- Park and Gupta (2012), Handling Endogenous Regressors by Joint Estimation Using Copulas, https://doi.org/10.1287/mksc.1120.0718 . Foundational copula approach, not a universal PLS correction.
+- Ringle and Sarstedt (2016), Gain more insight from your PLS-SEM results, https://epub.ub.uni-muenchen.de/96124/ . IPMA requires a meaningful scale and specified target.
+
+FIMIX-PLS, PLS-POS, REBUS, GSCA and PLS-specific copula implementation literature require a dedicated second research pass before any new native estimator is proposed.
+
+## Research checkpoint 2026-12-16
+
+The five R CRAN listings in the December update were checked again on 2026-12-16. Versions unchanged. Official reference manuals used for scope:
+
+| Engine | Documented capabilities | Integration decision |
+|---|---|---|
+| cSEM 0.7.1 | PLS-PM, PLSc, ordPLSc, GSCA and extensions; resampling, fixed or estimated weights, assessment | Preferred broad validation reference; not every feature is exposed by the wrapper |
+| seminr 2.6.0 | PLS/PLSc, CB-SEM, measurement DSL, bootstrap, predictive workflows | Check mixed factor/composite PLSc behavior; manual reports changes from pre-2.6.0 estimates |
+| plssem 0.2.0 | Complex categorical, nonlinear and multilevel PLS/PLSc | Validate adapter against current signatures; external MI is not built-in MI |
+| plspm 0.6.0 | Classical PLS-PM, metric/nonmetric blocks, REBUS | Classical benchmark; avoid blocking interactive REBUS calls |
+| gesca 1.0.5 | GSCA, constrained single/multiple groups and second order | Distinct estimand; optional benchmark, no native adapter in this checkpoint |
+| plsSEMflow native | Continuous recursive linear PLS-PM | No PLSc, regularized PLSc, ordinal or hierarchical inference claim |
+
+Manuals: https://cran.r-project.org/web/packages/cSEM/refman/cSEM.html ; https://cran.r-project.org/web/packages/seminr/refman/seminr.html ; https://cran.r-project.org/web/packages/plssem/refman/plssem.html ; https://cran.r-project.org/web/packages/plspm/refman/plspm.html ; https://cran.r-project.org/web/packages/gesca/refman/gesca.html . No local R package versions or runtime compatibility verified. The older Python, Julia and commercial entries remain historical, pending separate verification.
+
+Small-sample research is now tracked in [SMALL_SAMPLE_2026.md](SMALL_SAMPLE_2026.md). Implemented planning heuristic only; prospective simulation, regularization and small-cluster inference require further development and validation. PLS-specific copula application: Hult et al. (2018), https://doi.org/10.1509/jim.17.0151 ; identification assumptions and distribution of endogenous regressors must be checked. PLS-POS overview: https://smartpls.com/documentation/algorithms-and-techniques/prediction-and-segmentation/pos/ ; segmentation is exploratory and prone to local optima. Dedicated primary reference verification and comparative method tests continue in 02B.

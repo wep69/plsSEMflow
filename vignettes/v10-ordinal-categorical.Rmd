@@ -190,3 +190,21 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Missingness and sparse categories
+
+```{r preprocess-09b-ordinal, eval=FALSE}
+# m and d are the specified model and original dataset.
+check <- pls_preprocess_audit(m,d,ordered=c("rating1","rating2"),lang="en")
+check$categories
+# For a separate continuous-only model and original continuous data:
+pls_preprocess_split(m_cont,d_cont,train_rows,test_rows)
+```
+
+Do not silently convert ordered factors to integer scores. Numeric ordinal codes
+also require explicit declaration. Sparse categories can destabilize ordinal
+correlations, particularly with small samples. The plssem 0.2.0 documentation
+provides `missing = "listwise"`, `"mean"` and `"kNN"`; these are backend
+options, not validated native procedures. Verify actual retained rows and
+imputation assumptions; single imputation does not propagate missing-data
+uncertainty. See the preprocessing protocol in `inst/validation`.

@@ -2,9 +2,16 @@
 
 #' Load a frozen agronomic teaching dataset
 #'
+#' Loads one of the simulated agronomic datasets bundled with the package.
+#' See [pls_datasets()] for the available keys and their intended use.
+#'
 #' @param name Dataset key: soil_crop, precision_adoption, irrigation_stress,
 #'   bioinput_adoption, multilevel_farms, or ordinal_soil_health.
 #' @return A data frame. All bundled datasets are simulated teaching data and are not field evidence.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' dim(d)
+#' names(d)
 #' @export
 pls_data <- function(name=c("soil_crop","precision_adoption","irrigation_stress","bioinput_adoption","multilevel_farms","ordinal_soil_health")) {
   name<-match.arg(name)
@@ -18,6 +25,14 @@ pls_data <- function(name=c("soil_crop","precision_adoption","irrigation_stress"
 }
 
 #' Describe bundled agronomic teaching datasets
+#'
+#' Lists the simulated teaching datasets bundled with the package, their
+#' primary use, and their agronomic context. Load one with [pls_data()].
+#'
+#' @return A data frame with one row per dataset and columns `name`,
+#'   `primary_use`, and `context`.
+#' @examples
+#' pls_datasets()
 #' @export
 pls_datasets <- function(){
   data.frame(name=c("soil_crop","precision_adoption","irrigation_stress","bioinput_adoption","multilevel_farms","ordinal_soil_health"),

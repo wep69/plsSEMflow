@@ -1,6 +1,128 @@
+# plsSEMflow 0.1.0.9030
+
+* Prepare the final development checkpoint and local Windows release-evidence runner. Build and install the source archive in a separate copy and library, record actual tests, check logs, backend comparisons, examples and exports. No runtime certification or automatic CRAN submission.
+
+# plsSEMflow 0.1.0.9029
+
+* Correct the simulation validation reference to population standardized latent paths, preserving raw generator coefficients separately. Reject unsupported simulation specifications and invalid inputs. Add scientific release-scope matrix and source test inventory. No runtime certification. Regenerate older validation-case results before comparison.
+
+# plsSEMflow 0.1.0.9028
+
+* Harmonize display decimal marks in interactive and progressive graphics without changing numerical data. Guard legacy table, plot and report bootstrap provenance; label legacy plot intervals by the actual bootstrap level. Remove duplicate S3 help snapshots, complete pkgdown reference index and reconcile vignette titles. Runtime verification pending.
+
+# plsSEMflow 0.1.0.9027
+
+* Add simulated mediation, water moderation and quadratic teaching cases with N=30/120 independent plots. Separate linear baseline from fixed-score conditional regressions; joint paired bootstrap of exploratory conditional indirect products and moderation index. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9026
+
+* Add simulated soil-health and independent-management-group teaching workflows with 30/120 plots per group and a measurement-change sensitivity scenario. Reuse exploratory aligned bootstrap contrasts; report measurement invariance as untested. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9025
+
+* Add two reproducible simulated independent-plot agronomic teaching workflows (soil fertility and crop physiology), with N=30/120 scenarios, measurement and structural interpretation, extended bootstrap, score prediction, influence diagnostics and optional publication exports. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9024
+
+* Add non-destructive preprocessing audit and explicit leakage-aware training/assessment split. Reject infinite native indicators before complete-case omission; strengthen prediction checks and document ordinal and missing-data policies. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9023
+
+* Add explicit experimental-unit and resampling-group audit with compound keys, treatment replication counts, occasion duplication and small-group cautions. Add opt-in unit means with no implicit missing-value omission. Grouped resampling is not a multilevel model. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9022
+
+* Compare complete common inputs using model-keyed loading orientation and aligned path differences. Preserve raw differences, report inconclusive alignment, and expose cSEM IPMA point tables and MICOM guards. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9021
+
+* Add labelled input diagnostics, recursive backend path-product effects, native backend assessment dispatch and provenance-checked cSEM path percentile/basic intervals. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9020
+
+* Add model-keyed point extraction across engines, retain exact zero paths, correct cSEM direction, expose external point tables and record schema/version metadata. No equivalence or external interval certification. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9019
+
+* Add conditional external-test unit bootstrap and exploratory two-group path contrasts with shared sign orientation, validity guards and explicit scope. No naive CV confidence intervals, calibrated MGA test or IPMA bootstrap. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9018
+
+* Add stored-draw interval stability diagnostics, paired method comparisons, conditional Monte Carlo rank bands and small-unit design cautions. No new inferential calibration or automatic method selection. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9017
+
+* Extend native bootstrap on request to reliability, HTMT/HTMT2, endogenous R2 and adjusted R2, fixed-score f2 and complete recursive indirect/total effects. Record finite counts, interval status, refit failures, warnings, construct sign alignment and BCa deletion diagnostics. Add publication extraction with the actual interval method. Cluster BCa remains experimental; runtime validation pending.
+
+# plsSEMflow 0.1.0.9016
+
+* Add progressive model teaching stages, standalone HTML disclosure sections with embedded PNGs and optional editable DrawingML PowerPoint export. No autoplay, new inference or native PowerPoint animation. Runtime and accessibility checks pending.
+
+# plsSEMflow 0.1.0.9015
+
+* Add optional Plotly publication widgets, explicit interval toggles for path diagrams and effect/loading/weight plots, marginal interval-exclusion markers, text alternatives and self-contained HTML export via htmlwidgets and Pandoc. Other plots use ggplotly conversion. Browser, offline and runtime verification pending.
+
+# plsSEMflow 0.1.0.9014
+
+* Add accessible and monochrome publication styles, wrap controls, optional structural label repulsion, signed line styles, alternate text labels and UTF-8 sidecars. Add Cairo PDF export when available, lossless TIFF compression and opt-in visual snapshots. Runtime and baseline review pending.
+
+# plsSEMflow 0.1.0.9013
+
+* Add publication forest and lollipop plots, HTMT/HTMT2 and cross-loading heatmaps, conditional curves and slopes, fold-specific held-out prediction plots and exploratory MGA visualization. Store held-out score pairs in native prediction. SVG export uses the base Cairo device when available. Runtime and visual checks pending.
+
+# plsSEMflow 0.1.0.9012
+
+* Add a layered native path diagram with structural intervals, R2, measurement arrows and point loadings or weights. Dense layouts require visual inspection.
+
+# plsSEMflow 0.1.0.9011
+
+* Add publication table formatting and DOCX, XLSX, HTML and LaTeX export with bilingual headers and decimal display marks. Preserve numeric cells in Excel, with display controlled by its locale. Runtime checks pending.
+
+# plsSEMflow 0.1.0.9010
+
+* Add `pls_publication_table()` for native measurement, structural effects, conditional score regression, prediction, exploratory MGA and engine comparisons. Keep numeric precision, optional interpretation and procedure metadata. Preserve the legacy table API. Add bootstrap SE to HTMT and conditional outputs. IPMA and MICOM extraction, formatting and file exports remain pending. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9009
+
+* Add bilingual fixed-score moderation and polynomial sensitivity, conditional mean curves and derivatives, optional cluster bootstrap and joint-support flags. Extend native construct-score prediction with grouped folds, training-mean Q2_score and benchmark availability diagnostics. Full latent interaction inference and indicator-level PLSpredict remain separate. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9008
+
+* Add bilingual complete recursive structural path decomposition, paired percentile bootstrap intervals, mediation patterns and structural cautions. Record native bootstrap fit provenance. Preserve legacy effects interface. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9007
+
+* Add strict-positive HTMT2, score-based Fornell-Larcker and cross-loadings; add bilingual native measurement interpretation with optional case or cluster percentile HTMT intervals and explicit undefined-draw guards. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9006
+
+* Add native delete-one-case and delete-one-cluster sensitivity with sign alignment, original row provenance and failure diagnostics. No jackknife inference or automatic exclusions. Runtime validation pending.
+
+# plsSEMflow 0.1.0.9005
+
+* Add prospective Monte Carlo assessment with failure bounds and experimental ridge structural sensitivity from supplied correlations. Neither a full regularized PLSc estimator nor numerical validation is claimed.
+
+# plsSEMflow 0.1.0.9004
+
+* Add prospective inverse square root sample planning, independent-unit cautions and small-sample research roadmap. Update ecosystem verification. Regularized PLSc and design-specific inference remain planned, not implemented. Runtime verification pending.
+
+# plsSEMflow 0.1.0.9003
+
+* Guard undefined reliability, HTMT and fixed-score f2; diagnose numerical collinearity with auxiliary regressions; add adjusted R2, complete-case row provenance and explicit audit messages. Runtime verification pending.
+
+# plsSEMflow 0.1.0.9002
+
+* Validate recursive models and hierarchy, reject malformed relations, preserve measurement modes and requested estimators in adapters, check native regression rank, and flag non-convergence. Unsupported translations now fail explicitly. Runtime verification pending.
+
+# plsSEMflow 0.1.0.9001
+
+## Development audit
+
+* Correct release status, native prediction scaling, resampling configuration and advanced-model guards. Runtime validation remains pending.
+
 # plsSEMflow 0.1.0
 
-## First CRAN Release
+## Initial source version (CRAN publication not verified)
 
 ### Defect fixes from the behavioural audit
 

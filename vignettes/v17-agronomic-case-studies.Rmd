@@ -190,3 +190,116 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Experimental unit audit before fitting
+
+The following simulated layout has 24 plots and 48 measurements. Unit keys
+are block and plot together; plot numbers repeat across blocks. Declare the
+resampling group according to the randomization and prediction question.
+
+```{r design-09a, eval=FALSE}
+d <- data.frame(block=rep(1:6,each=8),plot=rep(rep(1:4,each=2),6),
+                day=rep(1:2,24), treatment=rep(rep(c("A","B","A","B"),each=2),6))
+set.seed(923)
+d$x <- rnorm(48); d$y <- .5*d$x+rnorm(48)
+a <- pls_design_audit(d, c("block","plot"), block="block",
+                      treatment="treatment", occasion="day", lang="pt")
+a$counts; a$replication; a$cautions
+# Only if the scientific target is between-plot associations of means:
+means <- pls_aggregate_units(a,c("x","y"),acknowledge=TRUE)
+# For repeated rows, use a$data in the fit and pass cluster=".pls_cluster"
+# to native bootstrap or grouped prediction only if group exchangeability
+# is justified. This does not model longitudinal or block-level effects.
+```
+
+## Simulated soil and crop physiology workflows / Solos e fisiologia vegetal
+
+The installed examples `examples/agronomy_10A.R` and `examples/README_10A.md`
+provide separate independent-plot scenarios with 30 and 120 observations.
+All indicators are dimensionless simulated proxies, not measured physical
+quantities. Fertility is explicitly a Mode B composite, while nutrition,
+vigor and performance are reflective by construction. The physiology model
+links water status, gas exchange, photochemistry and crop performance.
+
+```{r soil-physiology-10a, eval=FALSE}
+e <- new.env()
+sys.source(system.file("examples", "agronomy_10A.R", package="plsSEMflow"), envir=e)
+soil <- e$agronomy_10a_run("soil", n=30, R=199, lang="pt", graphics=FALSE)
+phys <- e$agronomy_10a_run("physiology", n=120, R=4999, lang="en",
+                           output="simulated_physiology_120_en")
+soil$measurement$table
+soil$tables$bootstrap_diagnostics
+soil$jackknife
+phys$structural$effects
+phys$prediction$summary
+phys$export_status
+```
+
+O número de parcelas é a unidade de referência, não o número de indicadores.
+Os resultados não constituem evidência empírica. O piloto com poucas réplicas
+não serve para publicar intervalos; inspecione a estabilidade e falhas. Não há
+exclusão automática de observações. A previsão é de escores dos construtos.
+Os exemplos completos são executados localmente, fora da compilação padrão da
+vinheta; as exportações opcionais têm registro explícito de sucesso ou falha.
+
+## Soil health and independent groups / Saúde do solo e grupos independentes
+
+The installed workflow `examples/agronomy_10B.R` simulates organic resources,
+microbial biomass, enzymatic activity, aggregation and functional soil quality.
+A and B represent independent hypothetical management groups, not field treatment
+effects. There are 30 or 120 independent plots per group. A second scenario
+changes a single enzyme indicator loading, keeping structural generator
+coefficients fixed. All values are simulated dimensionless proxies.
+
+```{r soil-health-10b, eval=FALSE}
+e <- new.env()
+sys.source(system.file("examples","agronomy_10B.R",package="plsSEMflow"),envir=e)
+a <- e$agronomy_10b_run(30,R=199,lang="pt",graphics=FALSE)
+b <- e$agronomy_10b_run(30,R=199,scenario="changed_measurement",lang="pt",graphics=FALSE)
+a$groups$A$measurement$table
+a$groups$B$measurement$table
+a$invariance
+a$tables$mga_exploratory
+b$tables$mga_exploratory
+```
+
+Avalie a medição nos dois grupos antes de interpretar o contraste A menos B.
+A orientação comum dos construtos não demonstra invariância. O MICOM não é
+executado neste exemplo; a comparação continua exploratória. A referência para
+MICOM é Henseler, Ringle e Sarstedt (2016),
+<https://doi.org/10.1108/IMR-09-2014-0304>. O N por grupo, e não o total
+combinado, é relevante para a estabilidade do ajuste de cada grupo. Examine
+as réplicas válidas, a influência das parcelas e a capacidade preditiva por grupo.
+O roteiro completo e as exportações opcionais estão em `examples/README_10B.md`.
+
+## Conditional associations / Mediação, moderação e curvatura
+
+The installed `examples/agronomy_10C.R` simulates independent plots and a
+hypothetical common nutrient-supply signal, water availability, plant nutrition
+and crop performance. Two scenarios distinguish water moderation of the
+nutrition-to-performance association and quadratic curvature. The native linear
+PLS fit is a reference model; conditional regressions use fixed scores.
+
+```{r conditional-agronomy-10c, eval=FALSE}
+e <- new.env()
+sys.source(system.file("examples","agronomy_10C.R",package="plsSEMflow"),envir=e)
+a <- e$agronomy_10c_run("moderation",n=30,R=199,lang="pt",graphics=FALSE)
+b <- e$agronomy_10c_run("quadratic",n=120,R=199,lang="pt",graphics=FALSE)
+a$measurement$table
+a$structural$effects
+a$conditional$slopes
+a$conditional_product$table
+a$conditional_product$index
+b$conditional$curve
+b$conditional$slopes
+```
+
+Na moderação, o produto indireto condicional a(b+gamma z) é calculado em cada
+réplica conjunta das regressões de escores fixos. O índice a gamma não é um
+teste global de interação. Consulte Preacher, Rucker e Hayes (2007),
+<https://doi.org/10.1080/00273170701341316>. Os intervalos são marginais e
+não incorporam a incerteza da medição. Não há inferência causal, mediação
+latente completa ou produto linear de mediação para o caso quadrático.
+Examine suporte conjunto, N independente e réplicas válidas. Jackknife e
+predição referem-se à referência linear. Todos os dados são simulados;
+as rotinas completas e exportações estão em `examples/README_10C.md`.

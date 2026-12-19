@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Efeitos estruturais e condicionais</title><desc id="desc">Interprete estimativas e incerteza antes de atribuir mecanismos. Efeito direto: Coeficiente do caminho X para Y, condicionado ao modelo especificado. Efeito indireto: Produto dos caminhos de cada rota; some rotas paralelas e seriais. Efeito total: Soma do direto e dos indiretos. Derive os intervalos na mesma réplica. Mediação: Classificação por sinal e intervalos; ausência de detecção não prova ausência. Moderação: Inclinação condicional: β₁ + β₃Z. A implementação usa escores fixos. Não linearidade: Curvas quadráticas ou cúbicas sobre escores. Evite extrapolar além do suporte. Fonte: v06, v07 e CONDITIONAL_SCORE_2026. Não implica identificação causal ou interação latente.</desc>
+<rect width="1600" height="1100" fill="#f4f7f5"/>
+<rect width="1600" height="230" fill="#123c42"/>
+<rect x="68" y="50" width="7" height="126" rx="3" fill="#efb76d"/>
+<text x="94" y="71" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#b9dbd6" >plsSEMflow  •  GUIA VISUAL  •  0.1.0.9030</text>
+<text x="94" y="137" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#ffffff" >Efeitos estruturais e condicionais</text>
+<text x="94" y="185" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0efeb" >Interprete estimativas e incerteza antes de atribuir mecanismos</text>
+<rect x="68" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="313" r="31" fill="#16736f"/>
+<text x="123" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">A</text>
+<text x="171" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Efeito direto</text>
+<text x="171" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Coeficiente do caminho X para Y, condicionado ao</text>
+<text x="171" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >modelo especificado.</text>
+<rect x="815" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="313" r="31" fill="#16736f"/>
+<text x="870" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">B</text>
+<text x="918" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Efeito indireto</text>
+<text x="918" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Produto dos caminhos de cada rota; some rotas</text>
+<text x="918" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >paralelas e seriais.</text>
+<rect x="68" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="540" r="31" fill="#16736f"/>
+<text x="123" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">C</text>
+<text x="171" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Efeito total</text>
+<text x="171" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Soma do direto e dos indiretos. Derive os</text>
+<text x="171" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >intervalos na mesma réplica.</text>
+<rect x="815" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="540" r="31" fill="#16736f"/>
+<text x="870" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">D</text>
+<text x="918" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Mediação</text>
+<text x="918" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Classificação por sinal e intervalos; ausência de</text>
+<text x="918" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >detecção não prova ausência.</text>
+<rect x="68" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="767" r="31" fill="#16736f"/>
+<text x="123" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">E</text>
+<text x="171" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Moderação</text>
+<text x="171" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Inclinação condicional: β₁ + β₃Z. A implementação</text>
+<text x="171" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >usa escores fixos.</text>
+<rect x="815" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="767" r="31" fill="#16736f"/>
+<text x="870" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">F</text>
+<text x="918" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Não linearidade</text>
+<text x="918" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Curvas quadráticas ou cúbicas sobre escores.</text>
+<text x="918" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Evite extrapolar além do suporte.</text>
+<rect x="0" y="962" width="1600" height="138" fill="#e3eeea"/>
+<text x="68" y="1001" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#16736f" >NOTA METODOLÓGICA</text>
+<text x="68" y="1034" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#29424a" >Fonte: v06, v07 e CONDITIONAL_SCORE_2026. Não implica identificação causal ou interação latente.</text>
+</svg>

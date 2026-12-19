@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Modelo de medição</title><desc id="desc">Critérios dependem da natureza do construto. Fator comum: Indicadores refletem um fator. Examine cargas, confiabilidade e AVE quando aplicáveis. Composto ou formativo: Indicadores compõem ou formam o construto. Examine pesos, conteúdo e VIF. Validade discriminante: HTMT, HTMT2 e Fornell-Larcker são complementares. HTMT2 atual exige correlações positivas. Cargas e pesos: Não exclua um indicador apenas por limiar. Preserve o significado agronômico. Incerteza: Examine intervalos e réplicas válidas. N pequeno pode gerar estatísticas indefinidas. Escolha de motor: Mode A não é PLSc. Métodos consistentes e ordinais requerem motor compatível. Fonte: v03, v15 e RELEASE_SCOPE_2026. Limiares não são regras universais.</desc>
+<rect width="1600" height="1100" fill="#f4f7f5"/>
+<rect width="1600" height="230" fill="#123c42"/>
+<rect x="68" y="50" width="7" height="126" rx="3" fill="#efb76d"/>
+<text x="94" y="71" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#b9dbd6" >plsSEMflow  •  GUIA VISUAL  •  0.1.0.9030</text>
+<text x="94" y="137" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#ffffff" >Modelo de medição</text>
+<text x="94" y="185" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0efeb" >Critérios dependem da natureza do construto</text>
+<rect x="68" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="313" r="31" fill="#16736f"/>
+<text x="123" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">A</text>
+<text x="171" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Fator comum</text>
+<text x="171" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Indicadores refletem um fator. Examine cargas,</text>
+<text x="171" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >confiabilidade e AVE quando aplicáveis.</text>
+<rect x="815" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="313" r="31" fill="#16736f"/>
+<text x="870" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">B</text>
+<text x="918" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Composto ou formativo</text>
+<text x="918" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Indicadores compõem ou formam o construto.</text>
+<text x="918" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Examine pesos, conteúdo e VIF.</text>
+<rect x="68" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="540" r="31" fill="#16736f"/>
+<text x="123" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">C</text>
+<text x="171" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Validade discriminante</text>
+<text x="171" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >HTMT, HTMT2 e Fornell-Larcker são complementares.</text>
+<text x="171" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >HTMT2 atual exige correlações positivas.</text>
+<rect x="815" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="540" r="31" fill="#16736f"/>
+<text x="870" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">D</text>
+<text x="918" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Cargas e pesos</text>
+<text x="918" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Não exclua um indicador apenas por limiar.</text>
+<text x="918" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Preserve o significado agronômico.</text>
+<rect x="68" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="767" r="31" fill="#16736f"/>
+<text x="123" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">E</text>
+<text x="171" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Incerteza</text>
+<text x="171" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Examine intervalos e réplicas válidas. N pequeno</text>
+<text x="171" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >pode gerar estatísticas indefinidas.</text>
+<rect x="815" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="767" r="31" fill="#16736f"/>
+<text x="870" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">F</text>
+<text x="918" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Escolha de motor</text>
+<text x="918" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Mode A não é PLSc. Métodos consistentes e</text>
+<text x="918" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >ordinais requerem motor compatível.</text>
+<rect x="0" y="962" width="1600" height="138" fill="#e3eeea"/>
+<text x="68" y="1001" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#16736f" >NOTA METODOLÓGICA</text>
+<text x="68" y="1034" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#29424a" >Fonte: v03, v15 e RELEASE_SCOPE_2026. Limiares não são regras universais.</text>
+</svg>

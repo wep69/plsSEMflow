@@ -10,5 +10,10 @@ pls_external_capabilities()
 A data frame describing Python and Julia availability and scope.
 }
 \description{
-Inspect optional non-R interoperability targets
+Reports which optional Python and Julia interoperability targets are
+detectable in the current environment, and the role of each external
+target. Nothing is installed or started.
+}
+\examples{
+pls_external_capabilities()
 }

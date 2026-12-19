@@ -18,7 +18,7 @@ pls_validation_case(
 
 \item{n}{Number of simulated observations.}
 
-\item{path_values}{Named true path coefficients.}
+\item{path_values}{Named generator coefficients before endogenous standardization.}
 
 \item{R}{Bootstrap replications for interval coverage checks. Use a small
 value in unit tests and a larger value in method-validation studies.}
@@ -28,8 +28,32 @@ value in unit tests and a larger value in method-validation studies.}
 \item{level}{Confidence level.}
 }
 \value{
-A validation object with path bias and bootstrap coverage.
+A validation object with deviations from the standardized population
+latent reference and interval inclusion indicators. The legacy columns
+truth, bias and covered refer to that reference, not a calibrated PLS score
+estimand. A single simulated dataset does not estimate coverage probability.
 }
 \description{
-Validate path recovery in a frozen simulation scenario
+Simulates one dataset from known generator coefficients, fits the native
+engine, and compares path estimates and bootstrap intervals with the
+standardized population latent reference.
+}
+\details{
+The generator_coefficient column retains the pre-standardization
+values. Measurement error and estimated scores can shift PLS-PM targets.
+For actual coverage studies use a prespecified estimand and independent
+simulation repetitions (see \code{\link[=pls_mc_small_sample]{pls_mc_small_sample()}}).
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+vc <- pls_validation_case(m, n = 100,
+  path_values = c("SOIL -> NUTR" = 0.5, "NUTR -> YIELD" = 0.4),
+  R = 49, seed = 1)
+vc$table
 }

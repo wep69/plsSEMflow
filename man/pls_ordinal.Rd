@@ -14,21 +14,39 @@ pls_ordinal(
 )
 }
 \arguments{
-\item{syntax}{Model syntax accepted by \code{plssem::pls()}, including random effects.}
+\item{syntax}{Model syntax accepted by \code{plssem::pls()}.}
 
-\item{data}{Data frame.}
+\item{data}{Data frame with unique column names.}
 
-\item{ordered}{Optional ordered indicators.}
+\item{ordered}{Names of the ordinal indicator columns in \code{data}.}
 
 \item{bootstrap}{Bootstrap in the backend.}
 
 \item{R}{User-selected number of bootstrap replications.}
 
-\item{...}{Additional arguments.}
+\item{...}{Additional arguments passed to \code{plssem::pls()}.}
 }
 \value{
 A wrapped advanced fit.
 }
 \description{
-Fit an ordinal PLS/PLSc model using plssem
+Fits a model whose declared indicators are ordinal, using the optional
+\code{plssem} backend. Declared columns are checked but never recoded.
+}
+\examples{
+if (requireNamespace("plssem", quietly = TRUE)) {
+  osh <- pls_data("ordinal_soil_health")
+  syntax_osh <- paste(
+    "SOIL =~ soil1 + soil2 + soil3 + soil4",
+    "ROOT =~ root1 + root2 + root3",
+    "RESIL =~ resil1 + resil2 + resil3",
+    "YSTAB =~ ystab1 + ystab2 + ystab3",
+    "ROOT ~ SOIL",
+    "RESIL ~ SOIL + ROOT",
+    "YSTAB ~ SOIL + RESIL", sep = "\n")
+  ordered_osh <- setdiff(names(osh), c("id", "production_system"))
+  fit_osh <- pls_ordinal(syntax_osh, osh, ordered = ordered_osh,
+                         bootstrap = FALSE)
+  fit_osh$type
+}
 }

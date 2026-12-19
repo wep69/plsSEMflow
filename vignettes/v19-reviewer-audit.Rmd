@@ -190,3 +190,11 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Planning with limited independent units
+
+The following simulated planning scenario uses prospective path magnitudes, not estimated effects. The inverse square root approximation assumes a directional 5% test and 80% power. Thirty independent plots are not equivalent to 30 repeated measurements. A zero shortfall does not certify adequacy; use model-specific simulation and account for the design.
+
+```{r}
+pls_sample_size(c(0.2, 0.3, 0.5), n_independent = 30)
+```

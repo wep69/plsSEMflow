@@ -4,7 +4,7 @@
 \name{plsSEMflow-package}
 \alias{plsSEMflow}
 \alias{plsSEMflow-package}
-\title{plsSEMflow: Integrated Partial Least Squares Structural Equation Modeling}
+\title{Integrated Partial Least Squares Structural Equation Modeling with plsSEMflow}
 \description{
 An R-first integrator for PLS-SEM, bootstrap inference, model assessment,
 prediction, advanced optional backends, publication-ready outputs, and

@@ -13,5 +13,11 @@ pls_structural(...)
 A structural model.
 }
 \description{
-Combine structural relations
+Collects structural relation specifications into the structural part of a
+model built with \code{\link[=pls_model]{pls_model()}}.
+}
+\examples{
+stru <- pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+length(stru$relations)
+stru$relations[[1]]$from
 }

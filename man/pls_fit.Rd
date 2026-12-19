@@ -40,7 +40,8 @@ pls_fit(
 
 \item{ordered}{Optional ordered indicator names for compatible backends.}
 
-\item{multilevel}{Logical indicating that a multilevel-compatible backend is required.}
+\item{multilevel}{Logical. If TRUE, the generic DSL fit refuses estimation;
+use \code{\link[=pls_multilevel]{pls_multilevel()}} with explicit level and cluster syntax.}
 
 \item{...}{Additional arguments passed to the selected backend.}
 }
@@ -48,5 +49,32 @@ pls_fit(
 A \code{plssem_fit} object.
 }
 \description{
-Fit a PLS-SEM model
+Estimates a \code{plssem_model} on a data frame with the selected engine. The
+native engine needs no extra package; external engines require their
+suggested package to be installed.
+}
+\details{
+The native engine estimates recursive first-order PLS-PM, not
+common-factor PLSc. Ordered indicators are delegated to plssem. The
+generic plssem adapter translates reflective first-order constructs only.
+Unified bootstrap is available for native and cSEM; use dedicated
+backend workflows for other bootstrap implementations. Unsupported
+model translations are refused or explicitly flagged.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+print(fit)
+# Small bootstrap for illustration; use many more replications in practice.
+fit_boot <- pls_fit(m, d, engine = "native", bootstrap = TRUE,
+                    R = 49L, seed = 1L)
+fit_boot$bootstrap$R
 }

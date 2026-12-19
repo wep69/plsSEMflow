@@ -34,3 +34,11 @@ A ggplot object.
 Accepts results produced by \code{pls_moderation_test()}, \code{pls_nonlinear_test()},
 or another data frame containing estimates and confidence limits.
 }
+\examples{
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  x <- data.frame(term = c("predictor", "interaction"),
+                  estimate = c(0.30, 0.20),
+                  conf_low = c(0.10, 0.02), conf_high = c(0.50, 0.38))
+  pls_plot_coefficients(x)
+}
+}

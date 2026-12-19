@@ -10,8 +10,30 @@ pls_structural_assess(fit)
 \item{fit}{Fitted model.}
 }
 \value{
-List with paths, R2, f2 effect sizes, and construct-score VIF.
+List with paths, R2, adjusted R2, fixed-score f2 effect sizes, construct-score VIF and diagnostic metadata.
 }
 \description{
-Assess the structural model
+Computes structural-model diagnostics (path estimates, R2 and adjusted
+R2, fixed-score f2 effect sizes, and construct-score VIF) for a fitted
+model.
+}
+\details{
+Native f2 uses reduced regressions on fixed estimated scores, not
+re-estimated PLS models. It is NA when the full residual variance is
+numerically zero. Exogenous constructs have NA R2 and adjusted R2.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+sa <- pls_structural_assess(fit)
+sa$paths
+sa$r2
 }

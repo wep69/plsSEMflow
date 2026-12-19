@@ -17,5 +17,18 @@ pls_model(measurement, structural, name = NULL)
 A \code{plssem_model} object.
 }
 \description{
-Build a complete PLS-SEM specification
+Combines a measurement model and a structural model into a validated
+\code{plssem_model} that can be estimated with \code{\link[=pls_fit]{pls_fit()}} or translated to
+backend syntax with \code{\link[=pls_syntax]{pls_syntax()}}.
+}
+\examples{
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+print(m)
 }

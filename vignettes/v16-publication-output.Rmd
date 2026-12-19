@@ -190,3 +190,135 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Auditable publication data
+
+Simulated data. The new interface preserves unrounded values and records the actual interval method, seed and resampling unit in attributes. A supplied bootstrap must belong to the exact fit. No new bootstrap is triggered for path and effect tables. HTMT has its own explicitly requested resampling procedure. For derived effects, intervals are percentile even if the input bootstrap uses a different method for individual paths.
+
+```{r publication-audit-04a, eval=FALSE}
+# f is a converged native fit; b is a bootstrap calculated from f.
+t <- pls_publication_table(f, "paths", boot=b, lang="pt")
+attr(t, "publication_notes")
+attr(t, "publication_settings")
+pls_publication_table(f, "total", boot=b, lang="pt")
+pls_publication_table(f, "htmt2", R=999, seed=123, lang="pt")
+```
+
+Do not treat the exploratory fixed-score regressions as latent interactions. Extract prediction and conditional results separately so their provenance is not conflated with another fit. MICOM and IPMA require a validated backend-specific extraction. Legacy MGA differences are exploratory and the tail proportion is not a calibrated p-value.
+
+
+## Publication exports and diagnostic graphics
+
+The following interface examples use an existing native fit of simulated data.
+A bootstrap must originate from the same fit. Excel uses the application locale;
+Word, HTML and LaTeX use an explicitly formatted display copy. Review diagram
+layout, captions and accessibility before submission. No output is generated
+when this chunk is not evaluated.
+
+```{r publication-new-exports, eval=FALSE}
+tab <- pls_publication_table(fit,"effects",lang="pt")
+pls_format_table(tab,lang="pt")
+pls_format_table(tab,"effects.docx",lang="pt")
+pls_format_table(tab,"effects.xlsx",lang="pt")
+pls_format_table(tab,"effects.tex",lang="pt")
+pls_path_diagram(fit,lang="pt")
+pls_path_diagram(fit,boot=boot,indicators=FALSE)
+pls_path_diagram(fit,indicators=TRUE,file="paths.pdf")
+pls_publication_plot(fit,"effects",boot=boot,lang="pt")
+pls_publication_plot(fit,"cross_loadings")
+pls_publication_plot(fit,"loadings",boot=boot,file="loadings.svg")
+p <- pls_predict(fit,folds=3,repeats=1,seed=123)
+pls_publication_plot(p,"observed_predicted",repeat_id=1)
+```
+
+Os gráficos condicionais utilizam escores fixos; cruzes indicam pontos fora do
+suporte conjunto. A comparação multigrupo é exploratória. Intervalos ausentes
+não são substituídos por zero. A exportação vetorial requer dispositivo gráfico
+compatível. IPMA, MICOM e testes visuais permanecem para etapas posteriores.
+
+## Acessibilidade e exportação gráfica
+
+Use a paleta monocromática para impressão e configure a largura aproximada dos rótulos. Linhas tracejadas no diagrama indicam coeficientes negativos, não significância. Os intervalos mantêm a mesma proveniência dos resultados. Em diagramas densos, revise sobreposições e aumente as dimensões da figura. O texto alternativo pode ser exportado separadamente em UTF-8; não é um metadado incorporado ao PDF ou SVG.
+
+```{r publication-accessibility-05c, eval=FALSE}
+g <- pls_path_diagram(fit, lang="pt", palette="mono", layer_gap=7,
+                      label_width=20, repel_labels=TRUE)
+pls_save_plot(g, "diagram.pdf", width=11, height=8, alt_text=TRUE)
+g <- pls_publication_plot(fit, "effects", palette="accessible", base_size=12)
+pls_save_plot(g, "effects.tiff", width=9, height=6, dpi=600,
+              tiff_compression="lzw", alt_text=TRUE)
+```
+
+For English output use `lang="en"`. Alt text is a summary and must accompany the source numerical table when detailed accessibility is needed. Cairo PDF and SVG are vector-capable; some layers may be rasterized. TIFF and PNG use the specified raster resolution.
+
+## Interactive publication graphics
+
+```{r interactive-publication-06a, eval=FALSE}
+w <- pls_interactive_plot(fit, "path_diagram", boot=boot, lang="pt")
+w$widget
+w$static
+pls_interactive_plot(fit, "effects", boot=boot, file="effects.html", lang="en")
+```
+
+Optional plotly, htmlwidgets and htmltools are required; Pandoc is required only for file export. The point/interval controls do not re-estimate the model. Diamonds identify marginal intervals excluding zero, not adjusted significance. The remaining plots use ggplotly and may differ visually. Review the numerical source and static alternative. Offline opening must be checked locally. HTML contains displayed values; do not share confidential experimental data.
+
+## Progressive model presentation
+
+```{r progressive-presentation-06b, eval=FALSE}
+slides <- pls_present_model(fit, lang="en")
+slides$plots$measurement
+slides$plots$structural
+pls_present_model(fit, boot=boot, lang="pt", html_file="modelo.html")
+pls_present_model(fit, boot=boot, pptx_file="model.pptx")
+```
+
+A apresentação revela construtos, medição, coeficientes estruturais e R² e, quando fornecido um bootstrap correspondente, os intervalos marginais. Não há novo ajuste nem inferência. Cada etapa usa os mesmos limites de coordenadas. HTML usa seções expansíveis por teclado, imagens PNG incorporadas e descrições textuais. Não requer Pandoc, JavaScript ou acesso à internet. PowerPoint contém um slide por etapa com elementos DrawingML editáveis, não animações nativas. As dependências são opcionais: htmltools e base64enc para HTML; officer e rvg para PPTX. Revise sobreposições, fontes, acessibilidade e confidencialidade antes de distribuir.
+
+For English output use `lang="en"`. Review the slide geometry in PowerPoint; graphical primitives are editable but not linked to the R model. The returned static plots remain available without either export dependency group. The optional interval stage does not turn a marginal interval into a multiplicity-adjusted test.
+
+## Unified backend point tables
+
+External first-order continuous results retain their engine scale and orientation.
+Point extraction does not establish statistical equivalence. The separate cSEM interval interface is described below.
+Os resultados preservam a escala e a orientação do motor; confira a admissibilidade.
+
+```{r backend-08a, eval=FALSE}
+# fit: a single fitted model from a supported backend
+pls_backend_table(fit, "paths")
+pls_capabilities()
+```
+
+## Backend diagnostic scope
+
+Input diagnostics require complete finite continuous indicators. Alpha uses
+raw indicators, HTMT absolute correlations, and HTMT2 positive correlations.
+The measurement sample of external engines is not inferred. Effects use products
+and sums of the original path coefficients; no shared scale is imposed.
+Diagnósticos dos dados fornecidos não certificam a amostra efetiva do motor.
+Intervalos cSEM são marginais; confira admissibilidade e unidades independentes.
+
+```{r backend-08b, eval=FALSE}
+pls_backend_assess(fit)
+pls_backend_table(fit, "effects")
+# cSEM fit and bootstrap from the same fit; percentile or basic only
+pls_backend_interval(fit, boot)
+```
+
+## Convenções de apresentação e Presentation conventions
+
+Use `lang="pt"` ou `lang="en"` para os rótulos das interfaces de publicação.
+`digits` e `decimal_mark` afetam apenas a apresentação; os valores numéricos
+originais permanecem inalterados. O Excel usa a configuração regional do
+aplicativo. Objetos bootstrap devem corresponder ao ajuste que os originou.
+As interfaces legadas conservam seus argumentos; não são traduzidas automaticamente.
+
+Use `lang` for labels, `digits` for display precision and `decimal_mark` for a
+point or comma override. Excel retains numeric cells. All intervals require a
+matching fit; regenerate old bootstrap objects without provenance. Browser tick
+formatting may depend on Plotly. No new statistical inference is performed.
+
+```{r, eval=FALSE}
+pls_interactive_plot(fit, component="path_diagram", boot=boot,
+                     lang="pt", decimal_mark=".")
+pls_present_model(fit, boot=boot, lang="en", decimal_mark=",")
+```

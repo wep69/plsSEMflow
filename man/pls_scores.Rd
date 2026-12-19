@@ -10,8 +10,21 @@ pls_scores(fit)
 \item{fit}{A fitted model.}
 }
 \value{
-Data frame of construct scores when available.
+Data frame of construct scores when available. External scores retain backend row order and scale, without a verified input-row mapping.
 }
 \description{
-Extract latent/composite scores
+Returns the estimated construct scores, one column per construct.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+head(pls_scores(fit))
 }

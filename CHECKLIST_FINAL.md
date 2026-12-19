@@ -1,55 +1,19 @@
-# Checklist Final — plsSEMflow 0.1.0.9000
+# Development audit status for plsSEMflow 0.1.0.9030
 
-## Validação Local
+- [x] Source archive inspected; static validation executed.
+- [x] Original historical claims preserved in tools/CHECKLIST_HISTORICAL.md.
+- [ ] Roxygenise, clean installation and testthat execution.
+- [ ] Numerical golden cases and cross-engine validation.
+- [ ] Build all vignettes, pkgdown and check source tarball.
+- [ ] Review CRAN notes, optional dependencies and publication status.
 
-- [x] Backends Suggests todos instalados (`skipped: 0` na suíte)
-- [x] Suíte: 0 falhas / 0 erros / 0 pulos (25 testes)
-- [x] `R CMD check --as-cran`: 0 ERRORs, 0 WARNINGs, 0 NOTEs
-- [x] Vinhetas reconstruídas no check (21 vinhetas)
-- [x] Bateria numérica congelada registrada
-- [x] win-builder submetido; resultado por e-mail (15-30 min)
-- [x] macOS: macbuilder retornou 502 (serviço indisponível); CI cobre macOS
+No claim of CRAN publication or clean R CMD check is made for this version.
 
-## Git e GitHub
+- [x] Scientific scope and pending-method matrix reviewed; simulation reference corrected in source.
+- [ ] Model-specific small-N and cluster calibration, external backend verification, publication output review.
+- [ ] Maintainer acceptance of release scope and remaining limitations.
 
-- [x] Repositório criado: https://github.com/wep69/plsSEMflow
-- [x] Branch main com 2 commits:
-  - `41b5356`: Árvore validada
-  - `3e4f231`: CI com pak e README atualizado
-- [x] Sync sem sobrescrever README.md
-- [x] `git status` limpo de detritos
-- [x] Maintainer real no DESCRIPTION (walterufpb@yahoo.com.br)
-- [x] URL/BugReports no DESCRIPTION
+See inst/validation/RELEASE_SCOPE_2026.md.
 
-## CI GitHub Actions
-
-- [x] Workflow configurado com matriz:
-  - Windows (release, sem vinhetas)
-  - macOS (release, sem vinhetas)
-  - Ubuntu (devel, sem vinhetas)
-  - Ubuntu (release, com vinhetas)
-- [x] pak para instalação rápida
-- [x] README com instruções pak/remotes
-
-## Higiene CRAN
-
-- [x] Nomes de vinheta começando com letra (v01-, v02-, etc.)
-- [x] Rd: linhas de `\usage` ≤ 90 colunas
-- [x] S3 methods com `\method{print}{class}` no Rd
-- [x] Arquivos R 100% ASCII
-- [x] Funções qualificadas (stats::setNames importado)
-- [x] Top-level: .github e _pkgdown.yml excluídos via .Rbuildignore
-- [x] globalVariables declarados para ggplot2 NSE
-- [x] Imports sem grDevices/graphics (removidos)
-
-## Documentação
-
-- [x] NEWS.md atualizado
-- [x] README.md com instruções de instalação
-- [x] 21 vinhetas (v01 a v21)
-
-## Status Final
-
-**0 ERRORs | 0 WARNINGs | 0 NOTEs**
-
-Pronto para submissão ao CRAN.
+- [x] Local validation runner and Windows entry point prepared; not executed in R.
+- [ ] Run quick/full profiles and review all actual evidence before release.

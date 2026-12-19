@@ -8,7 +8,8 @@ pls_validate_cross_engine(
   model,
   data,
   engines = c("native", "cSEM"),
-  tolerance = 0.05
+  tolerance = 0.05,
+  min_alignment = 0.8
 )
 }
 \arguments{
@@ -18,7 +19,9 @@ pls_validate_cross_engine(
 
 \item{engines}{Engines to compare.}
 
-\item{tolerance}{Absolute numerical tolerance for a validation flag.}
+\item{tolerance}{Absolute numerical tolerance for a descriptive flag.}
+
+\item{min_alignment}{Minimum absolute loading-vector cosine for orientation.}
 }
 \value{
 A cross-engine validation object.
@@ -27,4 +30,20 @@ A cross-engine validation object.
 Fits the same model using requested available engines and reports absolute
 differences in structural path estimates where unified extraction is
 possible. The native engine is the reference by default.
+}
+\details{
+Inconclusive alignment yields NA flags; tolerance is not an equivalence test.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+# Engines that are unavailable are reported as skipped.
+vc <- pls_validate_cross_engine(m, d, engines = c("native", "cSEM"))
+vc$status
+vc$skipped
 }

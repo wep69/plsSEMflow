@@ -1,7 +1,7 @@
 Package: plsSEMflow
 Type: Package
 Title: Integrated Partial Least Squares Structural Equation Modeling Workflows
-Version: 0.1.0
+Version: 0.1.0.9030
 Authors@R: c(
     person(given = "Walter Esfrain", family = "Pereira",
            email = "walterufpb@yahoo.com.br",
@@ -17,7 +17,8 @@ Description: Provides an integrated and auditable workflow for partial least
     engines including 'cSEM', 'seminr', 'plssem', 'plspm', and 'blavaan'.
     The package emphasizes explicit measurement and structural specification,
     bootstrap uncertainty, predictive assessment, multigroup analysis,
-    nonlinear and multilevel extensions, publication-ready tables and figures,
+    optional nonlinear and multilevel backend workflows, publication-ready
+    tables and figures,
     agronomic teaching datasets, and reproducible validation workflows.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -26,7 +27,9 @@ Depends: R (>= 4.1.0)
 Imports:
     stats,
     utils,
-    grid
+    grid,
+    grDevices,
+    tools
 Suggests:
     cSEM,
     seminr,
@@ -35,7 +38,14 @@ Suggests:
     lavaan,
     blavaan,
     ggplot2,
+    plotly,
+    htmlwidgets,
+    htmltools,
+    base64enc,
+    officer,
+    rvg,
     ggrepel,
+    vdiffr,
     scales,
     flextable,
     gt,
@@ -55,4 +65,4 @@ Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
 URL: https://github.com/wep69/plsSEMflow
 BugReports: https://github.com/wep69/plsSEMflow/issues
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

@@ -45,7 +45,7 @@
 }
 
 .pls_check_numeric <- function(data, vars) {
-  bad <- vars[!vapply(data[vars], is.numeric, logical(1))]
+  bad <- vars[!vapply(data[vars], function(z) is.numeric(z) && !is.complex(z) && is.null(dim(z)) && !is.factor(z), logical(1))]
   if (length(bad)) {
     .pls_abort("The native engine requires numeric indicators. Non-numeric: ",
                paste(bad, collapse = ", "), ".")
@@ -62,6 +62,7 @@
     .pls_abort("Zero or undefined variance in indicator(s): ", paste(bad, collapse = ", "), ".")
   }
   z <- sweep(sweep(x, 2, mu, "-"), 2, s, "/")
+  if (any(!is.finite(z))) .pls_abort("Nonfinite values after standardization.")
   list(z = z, center = mu, scale = s)
 }
 
@@ -114,19 +115,72 @@
     }
   }
   if (!length(rows)) return(data.frame(from = character(), to = character(), relation = character()))
-  unique(do.call(rbind, rows))
+  out <- do.call(rbind, rows)
+  out[!duplicated(out[c("from", "to")]), , drop = FALSE]
+}
+
+# Validate the recursive graph without assuming construct declaration order.
+.pls_topological <- function(nodes, from, to) {
+  remaining <- nodes; ordered <- character()
+  while (length(remaining)) {
+    ready <- remaining[!remaining %in% to[from %in% remaining]]
+    if (!length(ready)) .pls_abort("Cyclic structural or hierarchical specification is not supported.")
+    ordered <- c(ordered, ready); remaining <- setdiff(remaining, ready)
+  }
+  ordered
+}
+
+.pls_names_valid <- function(x, scalar = FALSE) {
+  is.character(x) && length(x) > 0L && (!scalar || length(x) == 1L) &&
+    !anyNA(x) && all(nzchar(trimws(x)))
 }
 
 .pls_validate_model <- function(model, data = NULL) {
   if (!inherits(model, "plssem_model")) .pls_abort("'model' must be created with pls_model().")
+  cs <- model$measurement$constructs
+  if (!length(cs) || !all(vapply(cs, inherits, logical(1), "plssem_construct")))
+    .pls_abort("Invalid or empty measurement specification.")
+  for (cst in cs) {
+    if (!.pls_names_valid(cst$name, TRUE)) .pls_abort("Each construct needs one non-empty name.")
+    if (!.pls_names_valid(cst$indicators) || anyDuplicated(cst$indicators))
+      .pls_abort("Indicators or dimensions must be non-empty and unique within construct: ", cst$name)
+    if (!cst$type %in% c("reflective", "composite", "formative", "higher_order") || !cst$mode %in% c("A", "B"))
+      .pls_abort("Invalid construct type or mode: ", cst$name)
+  }
   cn <- .pls_construct_names(model)
   if (anyDuplicated(cn)) .pls_abort("Construct names must be unique.")
-  p <- .pls_paths_df(model)
-  unknown <- setdiff(unique(c(p$from, p$to)), cn)
-  if (length(unknown)) .pls_abort("Unknown constructs in structural model: ", paste(unknown, collapse = ", "), ".")
+  manifest <- .pls_manifest_names(model)
+  if (length(intersect(cn, manifest))) .pls_abort("Construct and indicator names must be distinct.")
+  hf <- ht <- character()
+  for (cst in cs) if (identical(cst$type, "higher_order")) {
+    if (length(cst$indicators) < 2L || !all(cst$indicators %in% cn))
+      .pls_abort("Higher-order construct needs at least two known dimensions: ", cst$name)
+    hf <- c(hf, cst$indicators); ht <- c(ht, rep(cst$name, length(cst$indicators)))
+  }
+  .pls_topological(cn, hf, ht)
+  from <- to <- clusters <- character()
+  for (r in model$structural$relations) {
+    if (!inherits(r, "plssem_relation")) .pls_abort("Invalid structural relation.")
+    fields <- switch(r$type, path=c("from","to"), mediation=c("from","via","to"),
+                     moderation=c("predictor","moderator","outcome"),
+                     quadratic=c("predictor","outcome"), nonlinear=c("predictor","outcome"), cluster="cluster")
+    if (is.null(fields) || !all(vapply(r[fields], .pls_names_valid, logical(1), scalar=TRUE)))
+      .pls_abort("Invalid structural relation fields.")
+    vals <- unlist(r[fields], use.names=FALSE)
+    if (r$type == "cluster") { clusters <- c(clusters, vals); next }
+    if (!all(vals %in% cn)) .pls_abort("Unknown constructs in structural model: ", paste(setdiff(vals, cn), collapse=", "))
+    if (anyDuplicated(vals)) .pls_abort("Self paths or repeated roles in a structural relation are not supported.")
+    if (r$type == "nonlinear" && (!is.numeric(r$degree) || length(r$degree)!=1L || !is.finite(r$degree) || r$degree<2 || r$degree!=floor(r$degree)))
+      .pls_abort("Nonlinear degree must be an integer >= 2.")
+    if (r$type == "mediation") { from <- c(from, vals[1:2]); to <- c(to, vals[2:3]) }
+    else { from <- c(from, utils::head(vals,-1L)); to <- c(to, rep(utils::tail(vals,1L),length(vals)-1L)) }
+  }
+  .pls_topological(cn, from, to)
   if (!is.null(data)) {
-    missing <- setdiff(.pls_manifest_names(model), names(data))
-    if (length(missing)) .pls_abort("Missing indicators in data: ", paste(missing, collapse = ", "), ".")
+    if (!is.data.frame(data) || nrow(data)<3L || anyNA(names(data)) || anyDuplicated(names(data)))
+      .pls_abort("Data must be a data frame with at least three rows and unique column names.")
+    missing <- setdiff(c(manifest,clusters), names(data))
+    if (length(missing)) .pls_abort("Missing indicators or cluster columns in data: ", paste(missing, collapse=", "), ".")
   }
   invisible(TRUE)
 }
@@ -146,4 +200,15 @@
   paste0(formatC(est, digits = digits, format = "f"), " [",
          formatC(low, digits = digits, format = "f"), ", ",
          formatC(high, digits = digits, format = "f"), "]")
+}
+
+# Legacy communication routes must not attach uncertainty from another fit.
+.pls_check_boot_reference <- function(fit, boot) {
+  .pls_check_fit(fit)
+  if (!inherits(boot,"plssem_bootstrap") || !identical(boot$engine,fit$engine))
+    .pls_abort("Bootstrap provenance mismatch; regenerate from this fit.")
+  ref <- switch(fit$engine, native=.pls_boot_reference(fit), cSEM=.pls_csem_reference(fit), NULL)
+  if (is.null(ref) || is.null(boot$reference) || !identical(boot$reference,ref))
+    .pls_abort("Bootstrap provenance mismatch or missing; regenerate from this fit.")
+  invisible(TRUE)
 }

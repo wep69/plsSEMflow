@@ -4,7 +4,16 @@
 \alias{pls_save_plot}
 \title{Save a publication figure}
 \usage{
-pls_save_plot(plot, file, width = 8, height = 6, dpi = 600)
+pls_save_plot(
+  plot,
+  file,
+  width = 8,
+  height = 6,
+  dpi = 600,
+  alt_text = FALSE,
+  background = NULL,
+  tiff_compression = c("lzw", "none")
+)
 }
 \arguments{
 \item{plot}{ggplot object.}
@@ -14,7 +23,34 @@ pls_save_plot(plot, file, width = 8, height = 6, dpi = 600)
 \item{width, height}{Size in inches.}
 
 \item{dpi}{Raster resolution.}
+
+\item{alt_text}{FALSE (default), TRUE to use the plot alternative-text attribute,
+or a nonempty custom string. Writes a UTF-8 sidecar with suffix .alt.txt.}
+
+\item{background}{Optional background color, NULL preserves device defaults.}
+
+\item{tiff_compression}{TIFF compression (lzw or none).}
+}
+\value{
+Output filename, invisibly. The sidecar is separate, not embedded metadata.
 }
 \description{
-Save a publication figure
+PDF and SVG use vector-capable devices; transparent layers or raster geoms may
+still be rasterized. PNG and TIFF use the requested raster resolution.
+}
+\examples{
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+fit <- pls_fit(m, d, engine = "native")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  f <- tempfile(fileext = ".png")
+  pls_save_plot(pls_plot(fit, type = "paths"), f, width = 6, height = 4,
+                dpi = 150)
+  file.exists(f)
+}
 }

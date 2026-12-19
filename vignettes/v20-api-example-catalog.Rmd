@@ -314,9 +314,9 @@ pls_micom(fit_group, R=4999, seed=260819)
 pls_micom(fit_group, R=10000, seed=260819)
 
 # Multigroup-difference testing
-pls_mgd(fit_group)
-mgd_result <- pls_mgd(fit_group)
-print(pls_mgd(fit_group))
+pls_mgd(m, d, group = "system")
+mgd_result <- pls_mgd(m, d, group = "system")
+print(pls_mgd(m, d, group = "system"))
 
 # Endogeneity sensitivity
 pls_endogeneity(fit_csem)
@@ -457,3 +457,78 @@ pls_capabilities()
 subset(pls_capabilities(), installed)
 subset(pls_capabilities(), tier <= 2)
 ```
+
+## Regularization and simulation planning
+
+```{r small-sample-api, eval=FALSE}
+C <- matrix(c(1,.4,.4,1),2,2,dimnames=list(c("X","Y"),c("X","Y")))
+pls_ridge_structural(C,"Y","X",lambda=c(0,.1,1))
+s <- data.frame(scenario_id="illustration",truth=.4)
+# Deliberately deterministic callback to demonstrate the API, not power.
+pls_mc_small_sample(s,function(s) c(estimate=.4,conf_low=.1,conf_high=.7),M=2L)
+```
+
+## Delete-one-unit sensitivity
+
+Simulated plot data. Use the independent experimental unit, not each repeated measurement, for deletion. The range of refitted coefficients is not a confidence interval.
+
+```{r jackknife-sensitivity, eval=FALSE}
+set.seed(260819)
+d_jack <- data.frame(plot_id=rep(seq_len(12),each=2), x=rnorm(24))
+d_jack$y <- .5*d_jack$x + rep(rnorm(12),each=2) + rnorm(24)
+m_jack <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                                  pls_composite("Y","y",mode="A")),
+                    pls_structural(pls_path("X","Y")))
+f_jack <- pls_fit(m_jack,d_jack,engine="native")
+j_jack <- pls_jackknife(f_jack,unit="cluster",cluster="plot_id")
+j_jack$summary
+j_jack$units
+```
+
+## Interactive output
+
+```{r interactive-catalog-06a, eval=FALSE}
+# f_jack is the simulated teaching fit above.
+w <- pls_interactive_plot(f_jack, "loadings", lang="en")
+w$widget
+w$static
+```
+
+## Independent test uncertainty and group contrasts
+
+Simulated independent plots, not experimental observations. Test units must not
+be used in training or model selection. Group contrasts are exploratory and
+do not establish MICOM or calibrated significance.
+
+```{r external-uncertainty-07c, eval=FALSE}
+set.seed(719)
+d <- data.frame(plot_id=rep(seq_len(60),each=2), x=rnorm(120))
+d$y <- .5*d$x + rep(rnorm(60),each=2) + rnorm(120)
+d$group <- ifelse(d$plot_id<=30,"A","B")
+m <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                               pls_composite("Y","y",mode="A")),
+               pls_structural(pls_path("X","Y")))
+f <- pls_fit(m,d[d$plot_id<=30,],engine="native")
+u <- pls_test_uncertainty(f,d[d$plot_id>30,], independent=TRUE,
+                          cluster="plot_id", R=4999, seed=123)
+u$table
+g <- pls_mga_uncertainty(m,d,group="group",cluster="plot_id",
+                         R=4999,seed=123)
+g$comparison
+```
+
+IPMA: use the existing cSEM route and verify indicator ranges and
+orientation. Standardized path totals and observed score means are not IPMA.
+
+## IPMA point extraction
+
+```{r ipma-table-08c, eval=FALSE}
+# Use a suitable composite model with theoretically comparable input scales.
+ip <- pls_ipma(fit_csem)
+pls_ipma_table(ip, target = "Yield", attributes = "Soil")
+pls_ipma_table(ip, target = "Yield", attributes = c("Soil", "Vigor"))
+pls_ipma_table(ip, target = "Yield", attributes = "soil1", level = "indicator")
+```
+
+Names above are illustrative; use actual names from the fitted model. The table
+retains backend scales and point estimates only. No automatic range scaling.

@@ -41,3 +41,17 @@ Uses the classical \code{plspm} REBUS workflow as an optional specialist
 backend. This function is intended for sensitivity analysis when
 theoretically defensible observed groups do not explain all heterogeneity.
 }
+\examples{
+if (requireNamespace("plspm", quietly = TRUE)) {
+  d <- pls_data("soil_crop")
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+      pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+      pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD")))
+  fit_plspm <- pls_fit(m, d, engine = "plspm")
+  het <- pls_rebus(fit_plspm, data = d, n_classes = 2)
+  het$method
+}
+}

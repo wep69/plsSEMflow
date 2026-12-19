@@ -17,5 +17,9 @@ pls_tour(
 Ordered teaching steps and suggested functions.
 }
 \description{
-Guided PLS-SEM teaching tour
+Returns the ordered teaching steps for a PLS-SEM topic, from foundations to reviewer checks.
+}
+\examples{
+pls_tour("foundations")
+pls_tour("bootstrap")
 }

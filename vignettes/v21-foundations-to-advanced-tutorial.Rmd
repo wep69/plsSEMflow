@@ -1,9 +1,9 @@
 ---
-title: "plsSEMflow: From Agronomic Questions to Advanced PLS-SEM Workflows"
+title: "From Agronomic Questions to Advanced PLS-SEM Workflows with plsSEMflow"
 author: "plsSEMflow development team"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{plsSEMflow: From Agronomic Questions to Advanced PLS-SEM Workflows}
+  %\VignetteIndexEntry{From Agronomic Questions to Advanced PLS-SEM Workflows with plsSEMflow}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -629,7 +629,12 @@ For a cSEM-backed model, `pls_cvpat()` exposes the dedicated cross-validated pre
 
 ```{r cvpat, eval=FALSE}
 fit_csem <- pls_fit(m_soil, d, engine = "cSEM", estimator = "PLSc")
-pls_cvpat(fit_csem)
+m_alt <- pls_model(mm, pls_structural(
+  pls_path("SOIL", "NUTR"), pls_path("NUTR", "VIGOR"),
+  pls_path("NUTR", "YIELD"), pls_path("VIGOR", "YIELD")
+))
+fit_alt <- pls_fit(m_alt, d, engine = "cSEM", estimator = "PLSc")
+pls_cvpat(fit_csem, fit_alt)
 ```
 
 Do not use legacy in-sample predictive relevance measures as the sole evidence of predictive performance when out-of-sample procedures are available.
@@ -765,7 +770,7 @@ fit_group <- pls_fit(
 )
 
 pls_micom(fit_group, R = 5000, seed = 260819)
-pls_mgd(fit_group)
+pls_mgd(m_soil, d, group = "system")
 ```
 
 A manuscript should not jump directly from separate group-specific path coefficients to a statement that irrigation system changes the mechanism. Establish whether the measurement representation is sufficiently comparable and then test the group difference explicitly.
@@ -1163,7 +1168,7 @@ sim <- pls_simulate(
 sim_fit <- pls_fit(m, sim, engine = "native")
 ```
 
-A frozen validation case can combine parameter recovery and bootstrap coverage:
+A frozen validation case can compare estimates and intervals to a standardized latent reference:
 
 ```{r validation-case, eval=FALSE}
 val <- pls_validation_case(
@@ -1176,6 +1181,8 @@ val <- pls_validation_case(
 
 val$table
 ```
+
+The `generator_coefficient` column records the unstandardized input. `truth` is the population standardized latent reference; `bias` and `covered` describe deviation and interval inclusion relative to that reference only. They are not evidence of calibrated coverage of PLS scores. Independent simulation repetitions and an estimand-specific target are required.
 
 The primary quantities are bias and coverage, not whether an individual simulated sample produces a small p-value. For package validation, scenarios should be repeated across sample sizes, path strengths, loading patterns, collinearity, missingness, ordinal indicators, nonlinearity, heterogeneity, and model misspecification.
 
@@ -1403,3 +1410,152 @@ The package should make advanced PLS-SEM easier to use without making the scient
 **agronomic mechanism -> construct definition -> measurement specification -> structural specification -> estimation -> measurement assessment -> bootstrap uncertainty -> structural assessment -> prediction -> justified advanced extension -> publication output -> reproducibility audit.**
 
 The central contribution of `plsSEMflow` is not a new label for existing software. It is a common, auditable analysis grammar that allows researchers to move from a transparent R-only PLS-PM core to specialized PLSc, ordinal, nonlinear, multigroup, multilevel, and Bayesian companion workflows while preserving what the model means scientifically.
+
+## Amostras pequenas e análise de sensibilidade
+
+A regularização da equação estrutural é experimental. A matriz de correlações deve ser especificada e validada previamente. Não equivale a um ajuste completo PLSc regularizado. Para planejamento, a simulação deve refletir as unidades independentes, a medição e o estimando de interesse.
+
+```{r small-sample-integrated, eval=FALSE}
+C <- matrix(c(1,.6,.6,1),2,2,dimnames=list(c("Solo","Vigor"),c("Solo","Vigor")))
+pls_ridge_structural(C,"Vigor","Solo",lambda=c(0,.1,.5))
+s <- data.frame(scenario_id="n20",truth=.3,n=20L)
+# Exemplo de interface com intervalo indisponível; não é cálculo de potência.
+pls_mc_small_sample(s,function(s) {
+  x <- rnorm(s$n); y <- s$truth*x+sqrt(1-s$truth^2)*rnorm(s$n)
+  c(estimate=cor(x,y),conf_low=NA_real_,conf_high=NA_real_)
+},M=100L)
+```
+
+## Delete-one-unit sensitivity
+
+Simulated plot data. Use the independent experimental unit, not each repeated measurement, for deletion. The range of refitted coefficients is not a confidence interval.
+
+```{r jackknife-sensitivity, eval=FALSE}
+set.seed(260819)
+d_jack <- data.frame(plot_id=rep(seq_len(12),each=2), x=rnorm(24))
+d_jack$y <- .5*d_jack$x + rep(rnorm(12),each=2) + rnorm(24)
+m_jack <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                                  pls_composite("Y","y",mode="A")),
+                    pls_structural(pls_path("X","Y")))
+f_jack <- pls_fit(m_jack,d_jack,engine="native")
+j_jack <- pls_jackknife(f_jack,unit="cluster",cluster="plot_id")
+j_jack$summary
+j_jack$units
+```
+
+## Structural effects and mediation patterns
+
+The new structural interpretation enumerates parallel and serial paths in a recursive linear native fit. It does not change the legacy effects API. Recompute old bootstrap objects so that fit provenance can be checked. Use the experimental unit for resampling and examine measurement first. The mediation pattern uses marginal percentile intervals, not a causal identification procedure.
+
+```{r complete-structural-effects, eval=FALSE}
+# fit and boot from the preceding simulated agronomic example
+pls_structural_interpret(fit)$effects
+pls_structural_interpret(fit, boot=boot)$mediation
+pls_structural_interpret(fit, boot=boot, lang="pt")$cautions
+```
+
+Reference: Zhao, X., Lynch, J. G., Jr., and Chen, Q. (2010). Reconsidering Baron and Kenny: Myths and Truths about Mediation Analysis. Journal of Consumer Research, 37(2), 197-206. <https://doi.org/10.1086/651257>.
+
+## Sensibilidade condicional
+
+A função trabalha com escores fixos; os intervalos não propagam a incerteza da
+medição. Não equivale à estimação de interação latente. Exemplo de interface
+com os nomes de construtos definidos no próprio modelo de efeitos principais.
+
+```{r conditional-interface-pt, eval=FALSE}
+# f: ajuste nativo com construtos X, Z e Y, dados simulados
+pls_conditional_interpret(f,"X","Y",moderator="Z",lang="pt")$slopes
+```
+
+## Apresentação interativa
+
+```{r interactive-tutorial-06a, eval=FALSE}
+w <- pls_interactive_plot(fit, "effects", boot=boot, lang="pt")
+w$widget
+w$static
+w$alt
+```
+
+A opção de intervalos não altera o ajuste. Losangos indicam exclusão marginal de zero, sem ajuste de multiplicidade. O HTML contém os valores exibidos. Revise a versão estática, as notas e o compartilhamento dos dados.
+
+## Independent test uncertainty and group contrasts
+
+Simulated independent plots, not experimental observations. Test units must not
+be used in training or model selection. Group contrasts are exploratory and
+do not establish MICOM or calibrated significance.
+
+```{r external-uncertainty-07c, eval=FALSE}
+set.seed(719)
+d <- data.frame(plot_id=rep(seq_len(60),each=2), x=rnorm(120))
+d$y <- .5*d$x + rep(rnorm(60),each=2) + rnorm(120)
+d$group <- ifelse(d$plot_id<=30,"A","B")
+m <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+                               pls_composite("Y","y",mode="A")),
+               pls_structural(pls_path("X","Y")))
+f <- pls_fit(m,d[d$plot_id<=30,],engine="native")
+u <- pls_test_uncertainty(f,d[d$plot_id>30,], independent=TRUE,
+                          cluster="plot_id", R=4999, seed=123)
+u$table
+g <- pls_mga_uncertainty(m,d,group="group",cluster="plot_id",
+                         R=4999,seed=123)
+g$comparison
+```
+
+IPMA: use the existing cSEM route and verify indicator ranges and
+orientation. Standardized path totals and observed score means are not IPMA.
+
+## Unified backend point tables
+
+External first-order continuous results retain their engine scale and orientation.
+Point extraction does not establish statistical equivalence. The separate cSEM interval interface is described below.
+Os resultados preservam a escala e a orientação do motor; confira a admissibilidade.
+
+```{r backend-08a, eval=FALSE}
+# fit: a single fitted model from a supported backend
+pls_backend_table(fit, "paths")
+pls_capabilities()
+```
+
+## Backend diagnostic scope
+
+Input diagnostics require complete finite continuous indicators. Alpha uses
+raw indicators, HTMT absolute correlations, and HTMT2 positive correlations.
+The measurement sample of external engines is not inferred. Effects use products
+and sums of the original path coefficients; no shared scale is imposed.
+Diagnósticos dos dados fornecidos não certificam a amostra efetiva do motor.
+Intervalos cSEM são marginais; confira admissibilidade e unidades independentes.
+
+```{r backend-08b, eval=FALSE}
+pls_backend_assess(fit)
+pls_backend_table(fit, "effects")
+# cSEM fit and bootstrap from the same fit; percentile or basic only
+pls_backend_interval(fit, boot)
+```
+
+## Experimental units and repeated observations
+
+```{r design-09a-integrated, eval=FALSE}
+a <- pls_design_audit(d,unit=c("block","plot"),occasion="day",lang="pt")
+a$counts; a$cautions
+means <- pls_aggregate_units(a,c("x","y"),acknowledge=TRUE)
+```
+
+Os identificadores são locais aos dados auditados: gere-os antes da divisão
+em treino e teste. A média por parcela muda a pergunta científica. Blocos,
+parcelas subdivididas e avaliações temporais ou espaciais exigem identificação
+independente do nível de aplicação do tratamento e da dependência.
+
+## Auditoria de dados ausentes e escalas
+
+```{r preprocess-09b-integrated, eval=FALSE}
+a <- pls_preprocess_audit(m,d,cluster=".pls_cluster",lang="pt")
+a$indicators; a$counts; a$patterns
+s <- pls_preprocess_split(m,d,train_rows,test_rows,cluster=".pls_cluster",
+                          na_action="complete",lang="pt")
+s$rows; s$center; s$scale
+```
+
+A exclusão de casos completos requer justificativa e pode alterar a população
+analisada. O conjunto de teste não define os centros ou desvios do treino.
+Omissões são registradas por linha e unidade. Nenhuma imputação é feita pelo
+motor nativo. Não imputar desfechos para avaliar desempenho preditivo.

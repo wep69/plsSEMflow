@@ -7,8 +7,14 @@
 pls_capabilities()
 }
 \value{
-A data frame with installation status, validation tier, and intended use.
+A data frame with installation status, version, validation tier, intended use and implemented point-extraction routes. IPMA/MICOM API flags indicate exported functions, not validated support. External routes remain runtime unvalidated.
 }
 \description{
-Inspect available engines and features
+Reports which estimation engines are installed and what each one is
+intended and validated for, so a workflow can choose an engine before
+calling \code{\link[=pls_fit]{pls_fit()}}.
+}
+\examples{
+caps <- pls_capabilities()
+caps[, c("engine", "installed", "tier")]
 }

@@ -23,5 +23,21 @@ pls_multilevel(syntax, data, bootstrap = TRUE, R = 999L, ordered = NULL, ...)
 A backend object wrapped in \code{plssem_advanced_fit}.
 }
 \description{
-Fit a multilevel PLS-SEM model using plssem
+Fits a model with random effects declared in \code{plssem} syntax, for
+observations nested in clusters such as farms within municipalities.
+}
+\examples{
+if (requireNamespace("plssem", quietly = TRUE)) {
+  ml <- pls_data("multilevel_farms")
+  syntax_ml <- paste(
+    "SOIL =~ soil_om + aggregate_stability + infiltration",
+    "MGT =~ management_planning + input_timing + records_quality",
+    "VIGOR =~ ndvi + lai + spad",
+    "PROD =~ grain_yield + profitability + yield_stability",
+    "MGT ~ SOIL + (1 | municipality)",
+    "VIGOR ~ SOIL + MGT + (1 | municipality)",
+    "PROD ~ SOIL + MGT + VIGOR + (1 | municipality)", sep = "\n")
+  fit_ml <- pls_multilevel(syntax_ml, ml, bootstrap = FALSE)
+  fit_ml$type
+}
 }

@@ -13,5 +13,14 @@ pls_import_external(file)
 Data frame.
 }
 \description{
-Import a standardized external-results CSV
+Reads a CSV of parameter estimates produced by an external program. The
+file must contain at least the columns \code{parameter} and \code{estimate}, using
+parameter labels such as \code{"SOIL -> NUTR"} for structural paths.
+}
+\examples{
+f <- tempfile(fileext = ".csv")
+write.csv(data.frame(parameter = c("SOIL -> NUTR", "NUTR -> YIELD"),
+                     estimate = c(0.53, 0.55)),
+          f, row.names = FALSE)
+pls_import_external(f)
 }

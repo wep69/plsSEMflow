@@ -2,7 +2,12 @@
 
 #' Inspect optional non-R interoperability targets
 #'
+#' Reports which optional Python and Julia interoperability targets are
+#' detectable in the current environment, and the role of each external
+#' target. Nothing is installed or started.
 #' @return A data frame describing Python and Julia availability and scope.
+#' @examples
+#' pls_external_capabilities()
 #' @export
 pls_external_capabilities <- function() {
   has_reticulate <- requireNamespace("reticulate", quietly = TRUE)
@@ -40,6 +45,30 @@ pls_external_capabilities <- function() {
 #' @param data Data frame.
 #' @param ... Additional arguments passed to Python `estimate_pls()`.
 #' @return A wrapped Python backend object.
+#' @examples
+#' if (requireNamespace("reticulate", quietly = TRUE) &&
+#'     reticulate::py_module_available("seminr")) {
+#'   # The bridge requires common-prefix numeric-suffix indicator names.
+#'   d <- pls_data("soil_crop")
+#'   names(d)[names(d) == "soil_om"] <- "soil1"
+#'   names(d)[names(d) == "soil_cec"] <- "soil2"
+#'   names(d)[names(d) == "soil_whc"] <- "soil3"
+#'   names(d)[names(d) == "leaf_n"] <- "nutr1"
+#'   names(d)[names(d) == "leaf_p"] <- "nutr2"
+#'   names(d)[names(d) == "leaf_k"] <- "nutr3"
+#'   names(d)[names(d) == "grain_yield"] <- "yield1"
+#'   names(d)[names(d) == "biomass"] <- "yield2"
+#'   names(d)[names(d) == "harvest_index"] <- "yield3"
+#'   m <- pls_model(
+#'     pls_measurement(
+#'       pls_reflective("SOIL", c("soil1", "soil2", "soil3")),
+#'       pls_reflective("NUTR", c("nutr1", "nutr2", "nutr3")),
+#'       pls_reflective("YIELD", c("yield1", "yield2", "yield3"))
+#'     ),
+#'     pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+#'   )
+#'   pls_python_seminr(m, d)
+#' }
 #' @export
 pls_python_seminr <- function(model, data, ...) {
   .pls_require("reticulate", "for optional Python interoperability.")
@@ -86,6 +115,19 @@ pls_python_seminr <- function(model, data, ...) {
 #' @param data Data frame.
 #' @param dir Output directory.
 #' @return Output directory invisibly.
+#' @examples
+#' d <- pls_data("soil_crop")
+#' m <- pls_model(
+#'   pls_measurement(
+#'     pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+#'     pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+#'     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+#'   ),
+#'   pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+#' )
+#' dir <- file.path(tempdir(), "plssem_julia_bundle")
+#' pls_julia_bundle(m, d, dir = dir)
+#' list.files(dir)
 #' @export
 pls_julia_bundle <- function(model, data, dir = "plssem_julia_bundle") {
   cs <- model$measurement$constructs

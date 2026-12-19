@@ -21,3 +21,28 @@ This function is an optional interoperability layer. It never installs Python
 or Python packages. Indicator names must follow a common-prefix numeric-suffix
 convention within each construct (for example \code{soil1}, \code{soil2}, \code{soil3}).
 }
+\examples{
+if (requireNamespace("reticulate", quietly = TRUE) &&
+    reticulate::py_module_available("seminr")) {
+  # The bridge requires common-prefix numeric-suffix indicator names.
+  d <- pls_data("soil_crop")
+  names(d)[names(d) == "soil_om"] <- "soil1"
+  names(d)[names(d) == "soil_cec"] <- "soil2"
+  names(d)[names(d) == "soil_whc"] <- "soil3"
+  names(d)[names(d) == "leaf_n"] <- "nutr1"
+  names(d)[names(d) == "leaf_p"] <- "nutr2"
+  names(d)[names(d) == "leaf_k"] <- "nutr3"
+  names(d)[names(d) == "grain_yield"] <- "yield1"
+  names(d)[names(d) == "biomass"] <- "yield2"
+  names(d)[names(d) == "harvest_index"] <- "yield3"
+  m <- pls_model(
+    pls_measurement(
+      pls_reflective("SOIL", c("soil1", "soil2", "soil3")),
+      pls_reflective("NUTR", c("nutr1", "nutr2", "nutr3")),
+      pls_reflective("YIELD", c("yield1", "yield2", "yield3"))
+    ),
+    pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+  )
+  pls_python_seminr(m, d)
+}
+}

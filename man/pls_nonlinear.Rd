@@ -17,5 +17,10 @@ pls_nonlinear(predictor, outcome, degree = 2L)
 A nonlinear-effect specification.
 }
 \description{
-Define a nonlinear structural relation
+Declares a polynomial relation between a predictor construct and an
+outcome construct, up to the given degree.
+}
+\examples{
+nl <- pls_nonlinear("NUTR", "YIELD", degree = 2L)
+nl$degree
 }

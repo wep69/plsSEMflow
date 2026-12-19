@@ -13,5 +13,9 @@ pls_cluster(cluster)
 A cluster relation specification.
 }
 \description{
-Define a cluster variable for multilevel extensions
+Declares the data column that identifies clusters (for example farms
+nested within municipalities) for cluster-aware workflows.
+}
+\examples{
+pls_cluster("municipality")
 }

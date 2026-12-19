@@ -1,4 +1,4 @@
-url: https://github.com/walter-esfrain/plsSEMflow
+url: https://github.com/wep69/plsSEMflow
 template:
   bootstrap: 5
 reference:
@@ -19,14 +19,25 @@ reference:
 - title: Estimation, assessment, and bootstrap
   contents:
   - pls_fit
+  - pls_capabilities
+  - pls_backend_object
+  - pls_csem_assess
+  - pls_scores
+  - pls_syntax
+  - pls_cluster
   - pls_bootstrap
   - pls_boot_ci
+  - pls_boot_stability
   - pls_assess
   - pls_measurement_assess
+  - pls_measurement_interpret
   - pls_structural_assess
+  - pls_structural_interpret
+  - pls_conditional_interpret
   - pls_effects
 - title: Prediction, groups, and heterogeneity
   contents:
+  - pls_test_uncertainty
   - starts_with("pls_predict")
   - starts_with("pls_cvpat")
   - starts_with("pls_mga")
@@ -43,20 +54,42 @@ reference:
   - starts_with("pls_ipma")
   - starts_with("pls_bayes")
   - starts_with("pls_compare_engines")
+  - pls_backend_table
+  - pls_backend_assess
+  - pls_backend_interval
 - title: Simulation and validation
   contents:
   - starts_with("pls_simulate")
+  - pls_design_audit
+  - pls_aggregate_units
+  - pls_preprocess_audit
+  - pls_preprocess_split
+  - pls_sample_size
+  - pls_mc_small_sample
+  - pls_jackknife
+  - pls_ridge_structural
   - starts_with("pls_validation_case")
   - starts_with("pls_validate_cross_engine")
   - starts_with("pls_compare_external")
+  - pls_external_capabilities
+  - pls_julia_bundle
+  - pls_python_seminr
   - starts_with("pls_export_external")
   - starts_with("pls_import_external")
 - title: Communication and teaching
   contents:
   - pls_plot
+  - pls_save_plot
+  - pls_export_xlsx
   - pls_plot_coefficients
   - pls_plot_mga
   - pls_table
+  - pls_publication_table
+  - pls_format_table
+  - pls_path_diagram
+  - pls_publication_plot
+  - pls_interactive_plot
+  - pls_present_model
   - pls_table_advanced
   - pls_report
   - pls_tour

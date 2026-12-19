@@ -21,5 +21,15 @@ pls_table_advanced(
 A data frame or formatted table.
 }
 \description{
-Publication table for advanced coefficient results
+Returns a coefficient table as a data frame, or formatted as markdown,
+\code{gt}, or \code{flextable} when the corresponding package is available.
+}
+\examples{
+x <- data.frame(term = c("predictor", "interaction"),
+                estimate = c(0.30, 0.20),
+                conf_low = c(0.10, 0.02), conf_high = c(0.50, 0.38))
+pls_table_advanced(x)
+if (requireNamespace("knitr", quietly = TRUE)) {
+  pls_table_advanced(x, format = "markdown")
+}
 }

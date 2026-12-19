@@ -1,0 +1,101 @@
+function,old_formals,new_formals,positional_compatible,existing_formals_text_unchanged
+pls_aggregate_units,design | variables | acknowledge = FALSE,design | variables | acknowledge = FALSE,True,True
+pls_assess,fit,fit,True,True
+pls_audit,x | data=NULL,x | data=NULL,True,True
+pls_backend_assess,fit,fit,True,True
+pls_backend_interval,fit | boot,fit | boot,True,True
+pls_backend_object,fit,fit,True,True
+pls_backend_table,"fit | component=c(""paths"",""loadings"",""weights"",""r2"",""scores"",""alpha"",""htmt"",""htmt2"",""formative_vif"",""effects"")","fit | component=c(""paths"",""loadings"",""weights"",""r2"",""scores"",""alpha"",""htmt"",""htmt2"",""formative_vif"",""effects"")",True,True
+pls_bayes_compare,model | data | ...,model | data | ...,True,True
+pls_boot_ci,boot | component = NULL,boot | component = NULL,True,True
+pls_boot_stability,"boot | checkpoints = NULL | methods = NULL | component = NULL | mc_level = .95 | tolerance = NULL | lang = c(""pt"", ""en"")","boot | checkpoints = NULL | methods = NULL | component = NULL | mc_level = .95 | tolerance = NULL | lang = c(""pt"", ""en"")",True,True
+pls_bootstrap,"fit | R = 999L | seed = NULL | level = 0.95 | interval = c(""percentile"", ""basic"", ""bca"") | unit = c(""case"", ""cluster"") | cluster = NULL | parallel = FALSE | extended = FALSE | min_valid = NULL | min_valid_fraction = NULL | max_paths = 10000L","fit | R = 999L | seed = NULL | level = 0.95 | interval = c(""percentile"", ""basic"", ""bca"") | unit = c(""case"", ""cluster"") | cluster = NULL | parallel = FALSE | extended = FALSE | min_valid = NULL | min_valid_fraction = NULL | max_paths = 10000L",True,True
+pls_capabilities,,,True,True
+pls_cluster,cluster,cluster,True,True
+pls_compare_engines,"model | data | engines=c(""native"",""cSEM"") | estimator=""PLS"" | min_alignment=.8","model | data | engines=c(""native"",""cSEM"") | estimator=""PLS"" | min_alignment=.8",True,True
+pls_compare_external,fit | external,fit | external,True,True
+pls_composite,"name | indicators | mode = c(""B"", ""A"")","name | indicators | mode = c(""B"", ""A"")",True,True
+pls_conditional_interpret,"fit | predictor | outcome | moderator = NULL | degree = 2L | controls = character() | x_values = NULL | z_values = NULL | R = 0L | seed = NULL | level = 0.95 | cluster = NULL | lang = c(""en"", ""pt"")","fit | predictor | outcome | moderator = NULL | degree = 2L | controls = character() | x_values = NULL | z_values = NULL | R = 0L | seed = NULL | level = 0.95 | cluster = NULL | lang = c(""en"", ""pt"")",True,True
+pls_csem_assess,fit | ...,fit | ...,True,True
+pls_cvpat,fit | fit2 = NULL | ...,fit | fit2 = NULL | ...,True,True
+pls_data,"name=c(""soil_crop"",""precision_adoption"",""irrigation_stress"",""bioinput_adoption"",""multilevel_farms"",""ordinal_soil_health"")","name=c(""soil_crop"",""precision_adoption"",""irrigation_stress"",""bioinput_adoption"",""multilevel_farms"",""ordinal_soil_health"")",True,True
+pls_datasets,,,True,True
+pls_design_audit,"data | unit | cluster = NULL | block = NULL | treatment = NULL | occasion = NULL | lang = c(""en"", ""pt"")","data | unit | cluster = NULL | block = NULL | treatment = NULL | occasion = NULL | lang = c(""en"", ""pt"")",True,True
+pls_effects,fit | boot = NULL | level = NULL,fit | boot = NULL | level = NULL,True,True
+pls_endogeneity,fit | ...,fit | ...,True,True
+pls_export_external,"model | data | dir=""plssem_external_bundle""","model | data | dir=""plssem_external_bundle""",True,True
+pls_export_xlsx,table | file,table | file,True,True
+pls_external_capabilities,,,True,True
+pls_fit,"model | data | engine = c(""auto"", ""native"", ""cSEM"", ""seminr"", ""plssem"", ""plspm"") | estimator = c(""PLS"", ""PLSc"") | bootstrap = FALSE | R = 999L | seed = NULL | level = 0.95 | interval = c(""percentile"", ""basic"", ""bca"") | ordered = NULL | multilevel = FALSE | ...","model | data | engine = c(""auto"", ""native"", ""cSEM"", ""seminr"", ""plssem"", ""plspm"") | estimator = c(""PLS"", ""PLSc"") | bootstrap = FALSE | R = 999L | seed = NULL | level = 0.95 | interval = c(""percentile"", ""basic"", ""bca"") | ordered = NULL | multilevel = FALSE | ...",True,True
+pls_format_table,"table | file=NULL | lang=c(""en"",""pt"") | digits=3L | decimal_mark=NULL | notes=TRUE | overwrite=FALSE","table | file=NULL | lang=c(""en"",""pt"") | digits=3L | decimal_mark=NULL | notes=TRUE | overwrite=FALSE",True,True
+pls_formative,"name | indicators | mode = c(""B"", ""A"")","name | indicators | mode = c(""B"", ""A"")",True,True
+pls_heterogeneity,"fit | method = c(""REBUS"", ""FIMIX"", ""PLS-POS"") | ...","fit | method = c(""REBUS"", ""FIMIX"", ""PLS-POS"") | ...",True,True
+pls_higher_order,"name | dimensions | type = c(""reflective"", ""composite"") | approach = c(""two_stage"", ""mixed"", ""repeated"")","name | dimensions | type = c(""reflective"", ""composite"") | approach = c(""two_stage"", ""mixed"", ""repeated"")",True,True
+pls_import_external,file,file,True,True
+pls_interactive_plot,"x | component=c(""path_diagram"",""effects"",""direct"",""indirect"",""total"",
+    ""loadings"",""weights"",""htmt"",""htmt2"",""cross_loadings"",""conditional_curve"",""conditional_slopes"",
+    ""observed_predicted"",""mga"") | boot=NULL | lang=c(""en"",""pt"") | digits=3L | palette=c(""accessible"",""mono"") | indicators=TRUE | repeat_id=1L | file=NULL | overwrite=FALSE","x | component=c(""path_diagram"",""effects"",""direct"",""indirect"",""total"",
+    ""loadings"",""weights"",""htmt"",""htmt2"",""cross_loadings"",""conditional_curve"",""conditional_slopes"",
+    ""observed_predicted"",""mga"") | boot=NULL | lang=c(""en"",""pt"") | digits=3L | palette=c(""accessible"",""mono"") | indicators=TRUE | repeat_id=1L | file=NULL | overwrite=FALSE | decimal_mark=NULL",True,True
+pls_ipma,fit | ...,fit | ...,True,True
+pls_ipma_table,"ipma | target | attributes | level=c(""construct"",""indicator"")","ipma | target | attributes | level=c(""construct"",""indicator"")",True,True
+pls_jackknife,"fit | unit = c(""case"", ""cluster"") | cluster = NULL | parameters = c(""path"", ""loading"", ""weight"") | sign_tol = sqrt(.Machine$double.eps)","fit | unit = c(""case"", ""cluster"") | cluster = NULL | parameters = c(""path"", ""loading"", ""weight"") | sign_tol = sqrt(.Machine$double.eps)",True,True
+pls_julia_bundle,"model | data | dir = ""plssem_julia_bundle""","model | data | dir = ""plssem_julia_bundle""",True,True
+pls_mc_small_sample,scenarios | simulate_fit | M = 1000L | seed = 260819L | null = 0,scenarios | simulate_fit | M = 1000L | seed = 260819L | null = 0,True,True
+pls_measurement,...,...,True,True
+pls_measurement_assess,fit,fit,True,True
+pls_measurement_interpret,"fit | lang=c(""en"",""pt"") | R=0L | seed=NULL | level=.95 | unit=c(""case"",""cluster"") | cluster=NULL | htmt_ref=.90 | vif_ref=5","fit | lang=c(""en"",""pt"") | R=0L | seed=NULL | level=.95 | unit=c(""case"",""cluster"") | cluster=NULL | htmt_ref=.90 | vif_ref=5",True,True
+pls_mediation,from | via | to | direct = TRUE,from | via | to | direct = TRUE,True,True
+pls_mga,model | data | group | R=1999L | seed=NULL,model | data | group | R=1999L | seed=NULL,True,True
+pls_mga_uncertainty,"model | data | group | cluster=NULL | R=4999L | seed=NULL | level=.95 | lang=c(""en"",""pt"")","model | data | group | cluster=NULL | R=4999L | seed=NULL | level=.95 | lang=c(""en"",""pt"")",True,True
+pls_mgd,model | data | group | ...,model | data | group | ...,True,True
+pls_micom,fit | R = 4999L | seed = NULL | ...,fit | R = 4999L | seed = NULL | ...,True,True
+pls_model,measurement | structural | name = NULL,measurement | structural | name = NULL,True,True
+pls_moderation,"predictor | moderator | outcome | method = c(""two_stage"", ""product_indicator"", ""orthogonal"")","predictor | moderator | outcome | method = c(""two_stage"", ""product_indicator"", ""orthogonal"")",True,True
+pls_moderation_test,fit | predictor | moderator | outcome | boot = TRUE | R = 1999L | seed = NULL | level = 0.95,fit | predictor | moderator | outcome | boot = TRUE | R = 1999L | seed = NULL | level = 0.95,True,True
+pls_multilevel,syntax | data | bootstrap=TRUE | R=999L | ordered=NULL | ...,syntax | data | bootstrap=TRUE | R=999L | ordered=NULL | ...,True,True
+pls_nonlinear,predictor | outcome | degree = 2L,predictor | outcome | degree = 2L,True,True
+pls_nonlinear_effects,fit | ...,fit | ...,True,True
+pls_nonlinear_test,fit | predictor | outcome | degree=2L | boot=TRUE | R=1999L | seed=NULL,fit | predictor | outcome | degree=2L | boot=TRUE | R=1999L | seed=NULL,True,True
+pls_ordinal,syntax | data | ordered = character(0) | bootstrap=TRUE | R=999L | ...,syntax | data | ordered = character(0) | bootstrap=TRUE | R=999L | ...,True,True
+pls_path,from | to,from | to,True,True
+pls_path_diagram,"fit | boot=NULL | indicators=TRUE | lang=c(""en"",""pt"") | digits=2L | decimal_mark=NULL | file=NULL | width=10 | height=7 | dpi=600 | palette=c(""accessible"",""mono"") | base_size=11 | label_width=22L | layer_gap=5 | repel_labels=FALSE","fit | boot=NULL | indicators=TRUE | lang=c(""en"",""pt"") | digits=2L | decimal_mark=NULL | file=NULL | width=10 | height=7 | dpi=600 | palette=c(""accessible"",""mono"") | base_size=11 | label_width=22L | layer_gap=5 | repel_labels=FALSE",True,True
+pls_plot,"fit | type=c(""paths"",""loadings"",""weights"",""bootstrap"",""htmt"",""prediction"",""r2"") | boot=FALSE | R=999L | seed=NULL | level=.95 | interval=""percentile"" | file=NULL | width=8 | height=6 | dpi=600 | ...","fit | type=c(""paths"",""loadings"",""weights"",""bootstrap"",""htmt"",""prediction"",""r2"") | boot=FALSE | R=999L | seed=NULL | level=.95 | interval=""percentile"" | file=NULL | width=8 | height=6 | dpi=600 | ...",True,True
+pls_plot_coefficients,x | term = NULL | title = NULL | file = NULL | width = 8 | height = 5 | dpi = 600,x | term = NULL | title = NULL | file = NULL | width = 8 | height = 5 | dpi = 600,True,True
+pls_plot_mga,x | file=NULL | width=8 | height=5 | dpi=600,x | file=NULL | width=8 | height=5 | dpi=600,True,True
+pls_predict,"fit | folds = 10L | repeats = 10L | seed = NULL | cluster = NULL | lang = c(""en"", ""pt"")","fit | folds = 10L | repeats = 10L | seed = NULL | cluster = NULL | lang = c(""en"", ""pt"")",True,True
+pls_preprocess_audit,"model | data | ordered = NULL | cluster = NULL | lang = c(""en"", ""pt"")","model | data | ordered = NULL | cluster = NULL | lang = c(""en"", ""pt"")",True,True
+pls_preprocess_split,"model | data | train | test | cluster = NULL | na_action = c(""fail"", ""complete"") | lang = c(""en"", ""pt"") | ordered = NULL","model | data | train | test | cluster = NULL | na_action = c(""fail"", ""complete"") | lang = c(""en"", ""pt"") | ordered = NULL",True,True
+pls_present_model,"fit | boot=NULL | lang=c(""en"",""pt"") | digits=3L | palette=c(""accessible"",""mono"") | html_file=NULL | pptx_file=NULL | overwrite=FALSE | width=10 | height=7","fit | boot=NULL | lang=c(""en"",""pt"") | digits=3L | palette=c(""accessible"",""mono"") | html_file=NULL | pptx_file=NULL | overwrite=FALSE | width=10 | height=7 | decimal_mark=NULL",True,True
+pls_publication_plot,"x | component=c(""effects"",""direct"",""indirect"",""total"",""loadings"",""weights"",
+    ""htmt"",""htmt2"",""cross_loadings"",""conditional_curve"",""conditional_slopes"",""observed_predicted"",""mga"") | boot=NULL | lang=c(""en"",""pt"") | digits=2L | decimal_mark=NULL | repeat_id=1L | interpretation=TRUE | file=NULL | width=9 | height=6 | dpi=600 | palette=c(""accessible"",""mono"") | base_size=11 | label_width=35L","x | component=c(""effects"",""direct"",""indirect"",""total"",""loadings"",""weights"",
+    ""htmt"",""htmt2"",""cross_loadings"",""conditional_curve"",""conditional_slopes"",""observed_predicted"",""mga"") | boot=NULL | lang=c(""en"",""pt"") | digits=2L | decimal_mark=NULL | repeat_id=1L | interpretation=TRUE | file=NULL | width=9 | height=6 | dpi=600 | palette=c(""accessible"",""mono"") | base_size=11 | label_width=35L",True,True
+pls_publication_table,"x | component = c(""paths"", ""loadings"", ""weights"",
+    ""reliability"", ""measurement"", ""htmt"", ""htmt2"", ""fornell_larcker"", ""cross_loadings"",
+    ""formative_vif"", ""effects"", ""direct"", ""indirect"", ""total"", ""mediation"", ""r2"", ""f2"", ""vif"", ""audit"",
+    ""prediction"", ""prediction_folds"", ""conditional_coefficients"", ""conditional_curve"", ""conditional_slopes"",
+    ""engine_comparison"", ""engine_status"", ""mga"", ""bootstrap_diagnostics"") | boot = NULL | lang = c(""en"", ""pt"") | interpretation = TRUE | R = 0L | seed = NULL | level = .95 | cluster = NULL | htmt_ref = .90 | vif_ref = 5","x | component = c(""paths"", ""loadings"", ""weights"",
+    ""reliability"", ""measurement"", ""htmt"", ""htmt2"", ""fornell_larcker"", ""cross_loadings"",
+    ""formative_vif"", ""effects"", ""direct"", ""indirect"", ""total"", ""mediation"", ""r2"", ""f2"", ""vif"", ""audit"",
+    ""prediction"", ""prediction_folds"", ""conditional_coefficients"", ""conditional_curve"", ""conditional_slopes"",
+    ""engine_comparison"", ""engine_status"", ""mga"", ""bootstrap_diagnostics"") | boot = NULL | lang = c(""en"", ""pt"") | interpretation = TRUE | R = 0L | seed = NULL | level = .95 | cluster = NULL | htmt_ref = .90 | vif_ref = 5",True,True
+pls_python_seminr,model | data | ...,model | data | ...,True,True
+pls_quadratic,predictor | outcome,predictor | outcome,True,True
+pls_rebus,fit | data = NULL | n_classes = NULL | stop_crit = 0.005 | iter_max = 100L | ...,fit | data = NULL | n_classes = NULL | stop_crit = 0.005 | iter_max = 100L | ...,True,True
+pls_reflective,name | indicators,name | indicators,True,True
+pls_report,"fit | file=""plssemflow_report.md"" | title=""PLS-SEM analysis"" | boot=NULL","fit | file=""plssemflow_report.md"" | title=""PLS-SEM analysis"" | boot=NULL",True,True
+pls_ridge_structural,"correlation | outcome | predictors | lambda = c(0, 0.01, 0.1, 1)","correlation | outcome | predictors | lambda = c(0, 0.01, 0.1, 1)",True,True
+pls_sample_size,beta_min | n_independent = NULL,beta_min | n_independent = NULL,True,True
+pls_save_plot,"plot | file | width=8 | height=6 | dpi=600 | alt_text=FALSE | background=NULL | tiff_compression=c(""lzw"",""none"")","plot | file | width=8 | height=6 | dpi=600 | alt_text=FALSE | background=NULL | tiff_compression=c(""lzw"",""none"")",True,True
+pls_scores,fit,fit,True,True
+pls_simulate,model | n = 300L | path_values = NULL | loading = 0.80 | weight = 0.55 | indicator_noise = 0.60 | structural_noise = 1 | seed = NULL,model | n = 300L | path_values = NULL | loading = 0.80 | weight = 0.55 | indicator_noise = 0.60 | structural_noise = 1 | seed = NULL,True,True
+pls_structural,...,...,True,True
+pls_structural_assess,fit,fit,True,True
+pls_structural_interpret,"fit | boot=NULL | lang=c(""en"",""pt"") | level=NULL | max_paths=10000L","fit | boot=NULL | lang=c(""en"",""pt"") | level=NULL | max_paths=10000L",True,True
+pls_syntax,"model | higher_order = TRUE | dialect = c(""cSEM"", ""plssem"", ""lavaan"")","model | higher_order = TRUE | dialect = c(""cSEM"", ""plssem"", ""lavaan"")",True,True
+pls_table,"fit | component=c(""paths"",""loadings"",""weights"",""reliability"",""htmt"",""r2"",""f2"",""vif"",""audit"") | boot=FALSE | R=999L | seed=NULL | level=.95 | interval=""percentile"" | format=c(""data.frame"",""gt"",""flextable"",""markdown"") | digits=3L","fit | component=c(""paths"",""loadings"",""weights"",""reliability"",""htmt"",""r2"",""f2"",""vif"",""audit"") | boot=FALSE | R=999L | seed=NULL | level=.95 | interval=""percentile"" | format=c(""data.frame"",""gt"",""flextable"",""markdown"") | digits=3L",True,True
+pls_table_advanced,"x | format=c(""data.frame"",""markdown"",""gt"",""flextable"") | digits=3L","x | format=c(""data.frame"",""markdown"",""gt"",""flextable"") | digits=3L",True,True
+pls_test_uncertainty,"fit | test | independent = FALSE | cluster = NULL | R = 4999L | seed = NULL | level = .95 | lang = c(""en"", ""pt"")","fit | test | independent = FALSE | cluster = NULL | R = 4999L | seed = NULL | level = .95 | lang = c(""en"", ""pt"")",True,True
+pls_tour,"topic=c(""foundations"",""measurement"",""structural"",""bootstrap"",""mediation"",""moderation"",""prediction"",""multigroup"",""nonlinear"",""multilevel"",""bayesian"",""reviewer"")","topic=c(""foundations"",""measurement"",""structural"",""bootstrap"",""mediation"",""moderation"",""prediction"",""multigroup"",""nonlinear"",""multilevel"",""bayesian"",""reviewer"")",True,True
+pls_validate_cross_engine,"model | data | engines=c(""native"",""cSEM"") | tolerance=0.05 | min_alignment=.8","model | data | engines=c(""native"",""cSEM"") | tolerance=0.05 | min_alignment=.8",True,True
+pls_validation_case,model | n = 500L | path_values | R = 499L | seed = 260819L | level = 0.95,model | n = 500L | path_values | R = 499L | seed = 260819L | level = 0.95,True,True

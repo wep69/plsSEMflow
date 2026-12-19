@@ -190,3 +190,23 @@ For this module, report at least:
 - prediction or sensitivity diagnostics when relevant;
 - limitations on causal or out-of-sample interpretation;
 - package and R versions.
+
+## Conditional score sensitivity
+
+Simulated scores only. Retain both main effects and specify controls scientifically.
+Intervals condition on estimated scores, not the measurement model. Inspect joint
+support before interpreting curves. These are not latent-interaction estimates.
+
+```{r conditional-score-sensitivity, eval=FALSE}
+set.seed(303)
+d <- data.frame(x=rnorm(60),z=rnorm(60),plot_id=rep(1:30,each=2))
+d$y <- .4*d$x+.2*d$z+.5*d$x*d$z+rnorm(60)
+m <- pls_model(pls_measurement(pls_composite("X","x",mode="A"),
+  pls_composite("Z","z",mode="A"),pls_composite("Y","y",mode="A")),
+  pls_structural(pls_path("X","Y"),pls_path("Z","Y")))
+f <- pls_fit(m,d,engine="native")
+a <- pls_conditional_interpret(f,"X","Y",moderator="Z",R=999L,cluster="plot_id",seed=3)
+a$slopes
+b <- pls_conditional_interpret(f,"X","Y",controls="Z",degree=2L)
+b$curve
+```

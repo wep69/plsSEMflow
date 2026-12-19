@@ -15,5 +15,9 @@ pls_quadratic(predictor, outcome)
 A quadratic-effect specification.
 }
 \description{
-Define a quadratic structural effect
+Declares a squared (quadratic) effect of a predictor construct on an
+outcome construct.
+}
+\examples{
+pls_quadratic("NUTR", "YIELD")
 }

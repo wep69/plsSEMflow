@@ -17,5 +17,12 @@ pls_formative(name, indicators, mode = c("B", "A"))
 A formative-composite specification.
 }
 \description{
-Define a formative composite
+Creates a formative measurement specification: the indicators form the
+construct, so indicator collinearity (for example formative VIF from
+\code{\link[=pls_measurement_assess]{pls_measurement_assess()}}) matters more than internal consistency.
+}
+\examples{
+mgmt <- pls_formative("MGMT", c("planning", "timing", "records"))
+mgmt$type
+mgmt$mode
 }
