@@ -9,12 +9,9 @@
   mm_calls <- vector("list", length(cs))
   for (i in seq_along(cs)) {
     inds <- cs[[i]]$indicators
-    prefix <- sub("[0-9]+$", "", inds[1])
-    suffix <- suppressWarnings(as.integer(substring(inds, nchar(prefix) + 1L)))
-    if (anyNA(suffix) || !identical(inds, paste0(prefix, suffix))) {
-      .pls_abort("SEMinR adapter currently requires indicator names with a shared prefix and numeric suffix, e.g. soil1, soil2, soil3. Use engine='native' or 'cSEM' for arbitrary names.")
-    }
-    item_spec <- seminr::multi_items(prefix, suffix)
+    ## seminr::reflective()/composite() accept the indicator names directly;
+    ## arbitrary names (e.g. soil_om) must not be rejected.
+    item_spec <- inds
     mm_calls[[i]] <- if (cs[[i]]$type == "reflective" && estimator == "PLSc") {
       seminr::reflective(cs[[i]]$name, item_spec)
     } else {
@@ -318,5 +315,13 @@ pls_ipma <- function(fit, ...) {
 #' @export
 pls_nonlinear_effects <- function(fit, ...) {
   .pls_check_fit(fit); if (fit$engine != "cSEM") .pls_abort("This nonlinear-effects analysis requires engine='cSEM'.")
-  cSEM::doNonlinearEffectsAnalysis(fit$backend, ...)
+  args <- list(...)
+  if (!all(c(".dependent", ".independent", ".moderator") %in% names(args))) {
+    mods <- Filter(function(x) x$type == "moderation", fit$model$structural$relations)
+    if (!length(mods)) .pls_abort("No moderation relation in the model; supply .dependent, .independent and .moderator via ....")
+    if (is.null(args$.dependent)) args$.dependent <- mods[[1]]$outcome
+    if (is.null(args$.independent)) args$.independent <- mods[[1]]$predictor
+    if (is.null(args$.moderator)) args$.moderator <- mods[[1]]$moderator
+  }
+  do.call(cSEM::doNonlinearEffectsAnalysis, c(list(fit$backend), args))
 }

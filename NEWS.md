@@ -1,3 +1,22 @@
+# plsSEMflow 0.1.1
+
+* Promote the 0.1.0.9030 development checkpoint to a regular release version
+  (no API change: same 86 exports and 10 S3 print methods).
+* Regenerate all help pages with roxygen2 (97 Rd, 96 with executable
+  examples); the previous conservative Rd snapshots without examples are gone.
+* Eliminate the two `R CMD check --as-cran` warnings: non-ASCII pt-BR strings
+  are escaped in code (output unchanged) and all arguments are documented.
+* Exercise the external adapters with the real engines installed
+  (cSEM 0.7.1, seminr 2.6.0, lavaan 0.7.4, plspm 0.6.0): path estimates agree
+  with the native engine and with the external packages called directly.
+* Fix the seminr adapter rejecting arbitrary indicator names (e.g. `soil_om`);
+  indicator names are now passed to seminr directly. Regression tests added.
+* Fix `pls_nonlinear_effects()` not supplying `.dependent`/`.independent`/
+  `.moderator` to `cSEM::doNonlinearEffectsAnalysis()`; they are now derived
+  from the model's moderation relation. Regression test added.
+* README: remotes installation, Infographics section with atlas link, and five
+  executed worked examples with figures and tables.
+
 # plsSEMflow 0.1.0.9030
 
 * Prepare the final development checkpoint and local Windows release-evidence runner. Build and install the source archive in a separate copy and library, record actual tests, check logs, backend comparisons, examples and exports. No runtime certification or automatic CRAN submission.

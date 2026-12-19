@@ -1,6 +1,6 @@
 # plsSEMflow
 
-`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication. Version 0.1.0.9030 (development checkpoint), MIT license, 86 exported functions and 21 vignettes.
+`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication. Version 0.1.1, MIT license, 86 exported functions and 21 vignettes.
 
 The package is intentionally **R-first**. Python, Julia, SmartPLS, WarpPLS, ADANCO, and spreadsheet-based tools are optional comparison or interoperability targets, not mandatory runtime requirements. The native PLS-PM engine needs only base R; optional engines (cSEM, seminr, plssem, plspm, lavaan, blavaan) and plotting/export helpers (ggplot2, plotly, flextable, officer, among others) live in `Suggests`.
 
@@ -54,7 +54,7 @@ Eight methodological infographics (scientific workflow, measurement model, small
 
 ## Five worked examples
 
-Each example below is self-contained: paste it into an R console with the package installed and it runs as shown (figures need the suggested ggplot2). Examples 1-2 are basic, 3-4 intermediate, 5 advanced. All numbers, tables and figures come from executing exactly this code (fixed seeds) against version 0.1.0.9030. Examples 2-5 use `soil_crop`, a frozen simulated teaching dataset shipped with the package (360 plots; soil quality, plant nutrition, crop vigor and yield) — teaching data, not field observations.
+Each example below is self-contained: paste it into an R console with the package installed and it runs as shown (figures need the suggested ggplot2). Examples 1-2 are basic, 3-4 intermediate, 5 advanced. All numbers, tables and figures come from executing exactly this code (fixed seeds) against version 0.1.0.9030 (numbers unchanged in 0.1.1). Examples 2-5 use `soil_crop`, a frozen simulated teaching dataset shipped with the package (360 plots; soil quality, plant nutrition, crop vigor and yield) — teaching data, not field observations.
 
 ### Example 1 - Basic reflective model with known truth (simulation)
 
@@ -342,7 +342,7 @@ provenance. The legacy interfaces retain their original signatures and default
 language, and are not automatically translated. See the publication vignette
 and `inst/validation/API_CONVENTIONS_2026.md` in the source.
 
-Development status: GitHub development checkpoint, not a CRAN release. The package requires
+Development status: GitHub release, not a CRAN release. The package requires
 R >= 4.1.0 for its core; optional engines can require newer R versions. All R
 execution, documentation regeneration and release checks remain local gates.
 
@@ -350,4 +350,4 @@ See `inst/validation/RELEASE_SCOPE_2026.md` in the source for the current scient
 
 ## Local release candidate validation
 
-Development checkpoint 0.1.0.9030 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` from an intact extracted source tree. No automatic publication.
+Version 0.1.1 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` from an intact extracted source tree. No automatic publication.
