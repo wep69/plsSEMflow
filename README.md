@@ -1,8 +1,8 @@
 # plsSEMflow
 
-`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication.
+`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication. Version 0.1.0.9030 (development checkpoint), MIT license, 86 exported functions and 21 vignettes.
 
-The package is intentionally **R-first**. Python, Julia, SmartPLS, WarpPLS, ADANCO, and spreadsheet-based tools are optional comparison or interoperability targets, not mandatory runtime requirements.
+The package is intentionally **R-first**. Python, Julia, SmartPLS, WarpPLS, ADANCO, and spreadsheet-based tools are optional comparison or interoperability targets, not mandatory runtime requirements. The native PLS-PM engine needs only base R; optional engines (cSEM, seminr, plssem, plspm, lavaan, blavaan) and plotting/export helpers (ggplot2, plotly, flextable, officer, among others) live in `Suggests`.
 
 ## Design principles
 
@@ -17,50 +17,292 @@ The package is intentionally **R-first**. Python, Julia, SmartPLS, WarpPLS, ADAN
 
 ## Installation
 
-### Quick install (without vignettes)
+Install from GitHub with `remotes` (install it first if needed):
 
 ```r
-pak::pak("wep69/plsSEMflow")
+install.packages("remotes")
 ```
 
-### Full install (with vignettes)
+Quick install (no vignettes):
+
+```r
+remotes::install_github("wep69/plsSEMflow")
+```
+
+Full install, with the 21 vignettes (requires pandoc; slower):
 
 ```r
 remotes::install_github("wep69/plsSEMflow", build_vignettes = TRUE)
 ```
 
-## Minimal example
+Install with all dependencies, including the packages in `Suggests` (ggplot2 for figures, optional engines such as cSEM and seminr, knitr/rmarkdown, testthat and others), and upgrade packages already installed:
+
+```r
+remotes::install_github("wep69/plsSEMflow", dependencies = TRUE, upgrade = "always")
+```
+
+Use `upgrade = "ask"` instead of `"always"` if you prefer to confirm each upgrade interactively. A short `pak` alternative:
+
+```r
+# install.packages("pak")
+pak::pkg_install("wep69/plsSEMflow")
+```
+
+## Infographics
+
+Eight methodological infographics (scientific workflow, measurement model, small samples, bootstrap, design and prediction, effects, engines, local validation) ship in `inst/infographics/` as SVG, PDF and PNG, with alternative texts. The compiled atlas is at <https://github.com/wep69/plsSEMflow/blob/main/inst/infographics/atlas-infograficos.pdf>.
+
+## Five worked examples
+
+Each example below is self-contained: paste it into an R console with the package installed and it runs as shown (figures need the suggested ggplot2). Examples 1-2 are basic, 3-4 intermediate, 5 advanced. All numbers, tables and figures come from executing exactly this code (fixed seeds) against version 0.1.0.9030. Examples 2-5 use `soil_crop`, a frozen simulated teaching dataset shipped with the package (360 plots; soil quality, plant nutrition, crop vigor and yield) — teaching data, not field observations.
+
+### Example 1 - Basic reflective model with known truth (simulation)
+
+Two reflective constructs, three indicators each. The data are simulated with loadings 0.80 and a generator path of 0.60, so estimates can be compared with the truth.
+
+```r
+library(plsSEMflow)
+
+m1 <- pls_model(
+  measurement = pls_measurement(
+    pls_reflective("SOIL",  c("s1", "s2", "s3")),
+    pls_reflective("YIELD", c("y1", "y2", "y3"))
+  ),
+  structural = pls_structural(pls_path("SOIL", "YIELD"))
+)
+
+# Simulated data with known truth: loadings 0.80, generator path 0.60
+d1 <- pls_simulate(m1, n = 300, seed = 42, loading = 0.80,
+                   path_values = c("SOIL -> YIELD" = 0.60))
+attr(d1, "population_latent_paths")
+
+fit1 <- pls_fit(m1, d1, engine = "native")
+pls_table(fit1, component = "loadings")
+pls_table(fit1, component = "reliability")
+pls_table(fit1, component = "paths")
+pls_table(fit1, component = "r2")
+pls_plot(fit1, type = "loadings")
+```
+
+![Example 1: estimated loadings](man/figures/readme-ex1-loadings.svg)
+
+Loadings:
+
+| Construct | Indicator | Loading |
+|---|---|---|
+| SOIL | s1 | 0.862 |
+| SOIL | s2 | 0.869 |
+| SOIL | s3 | 0.877 |
+| YIELD | y1 | 0.859 |
+| YIELD | y2 | 0.888 |
+| YIELD | y3 | 0.856 |
+
+Reliability and convergent validity:
+
+| Construct | alpha | rhoC | AVE |
+|---|---|---|---|
+| SOIL | 0.838 | 0.903 | 0.756 |
+| YIELD | 0.837 | 0.901 | 0.753 |
+
+The estimated path SOIL -> YIELD is **0.404** with R2 = 0.164 for YIELD. Loadings (0.856-0.888) recover the simulated 0.80 with the usual PLS upward bias, alpha and rhoC exceed 0.80 and AVE exceeds 0.75 for both constructs. The path is below the generator coefficient (0.60) and below the standardized latent reference reported by `pls_simulate()` (0.514): plain PLS composites attenuate structural paths, which is exactly the bias the package's PLSc option (`estimator = "PLSc"` in `pls_fit()`) is meant to correct when a common-factor interpretation is intended.
+
+### Example 2 - Mediation: direct, indirect and total effects
+
+The full agronomic teaching model: soil quality (SOIL) affects vigor (VIGOR) directly and through plant nutrition (NUTR); vigor and nutrition drive yield (YIELD). `pls_mediation()` declares the mediated route and `pls_effects()` decomposes it.
+
+```r
+library(plsSEMflow)
+
+d <- pls_data("soil_crop")   # 360 simulated plots shipped with the package
+
+m <- pls_model(
+  measurement = pls_measurement(
+    pls_reflective("SOIL",  c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR",  c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  structural = pls_structural(
+    pls_path("SOIL", "NUTR"), pls_path("SOIL", "VIGOR"),
+    pls_path("NUTR", "VIGOR"), pls_path("VIGOR", "YIELD"),
+    pls_path("NUTR", "YIELD"),
+    pls_mediation("SOIL", "NUTR", "VIGOR")
+  )
+)
+
+fit <- pls_fit(m, d, engine = "native")
+pls_table(fit, component = "paths")
+pls_effects(fit)             # direct, indirect (via NUTR) and total effects
+pls_plot(fit, type = "paths")
+```
+
+![Example 2: structural paths](man/figures/readme-ex2-paths.svg)
+
+Structural paths:
+
+| Path | Estimate |
+|---|---|
+| SOIL -> NUTR | 0.528 |
+| SOIL -> VIGOR | 0.330 |
+| NUTR -> VIGOR | 0.406 |
+| VIGOR -> YIELD | 0.474 |
+| NUTR -> YIELD | 0.277 |
+
+Effect decomposition:
+
+| From | To | Effect | Estimate |
+|---|---|---|---|
+| SOIL | NUTR | direct | 0.528 |
+| SOIL | VIGOR | direct | 0.330 |
+| NUTR | VIGOR | direct | 0.406 |
+| VIGOR | YIELD | direct | 0.474 |
+| NUTR | YIELD | direct | 0.277 |
+| SOIL | VIGOR | indirect via NUTR | 0.215 |
+| SOIL | VIGOR | total via NUTR | 0.544 |
+
+Soil quality reaches vigor mostly through nutrition: the indirect effect via NUTR is **0.215**, on top of a direct effect of 0.330, for a total effect of **0.544**. The strongest single path is SOIL -> NUTR (0.528), followed by VIGOR -> YIELD (0.474). Point estimates alone do not say how stable these numbers are — that is Example 3.
+
+### Example 3 - Bootstrap confidence intervals for the paths
+
+Same model, now with case bootstrap (999 resamples, percentile intervals). For a final manuscript, increase `R` to a value justified for the study; the package never hard-codes a mandatory final value.
 
 ```r
 library(plsSEMflow)
 
 d <- pls_data("soil_crop")
-
 m <- pls_model(
   measurement = pls_measurement(
-    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
-    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("SOIL",  c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR",  c("leaf_n", "leaf_p", "leaf_k")),
     pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
     pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
   ),
   structural = pls_structural(
-    pls_path("SOIL", "NUTR"),
-    pls_path("SOIL", "VIGOR"),
-    pls_path("NUTR", "VIGOR"),
-    pls_path("VIGOR", "YIELD"),
+    pls_path("SOIL", "NUTR"), pls_path("SOIL", "VIGOR"),
+    pls_path("NUTR", "VIGOR"), pls_path("VIGOR", "YIELD"),
+    pls_path("NUTR", "YIELD")
+  )
+)
+fit <- pls_fit(m, d, engine = "native")
+
+boot <- pls_bootstrap(fit, R = 999, seed = 42)
+pls_table(fit, component = "paths", boot = boot)
+pls_plot(fit, type = "bootstrap", boot = boot)
+```
+
+![Example 3: bootstrap intervals](man/figures/readme-ex3-bootstrap.svg)
+
+| Path | Estimate | Boot SE | 95% CI |
+|---|---|---|---|
+| SOIL -> NUTR | 0.528 | 0.037 | [0.454, 0.598] |
+| SOIL -> VIGOR | 0.330 | 0.047 | [0.237, 0.421] |
+| NUTR -> VIGOR | 0.406 | 0.047 | [0.311, 0.497] |
+| VIGOR -> YIELD | 0.474 | 0.042 | [0.384, 0.554] |
+| NUTR -> YIELD | 0.277 | 0.046 | [0.185, 0.366] |
+
+Every 95% interval excludes zero. The best-determined path is SOIL -> NUTR, 0.528 [0.454, 0.598]; the least precise are the two paths into VIGOR and NUTR -> YIELD, whose intervals are about 0.18 wide. Extended bootstrap families (loadings, HTMT, R2 and more, from common resamples) are available with `extended = TRUE`; see below.
+
+### Example 4 - Discriminant validity, effect sizes and out-of-sample prediction
+
+HTMT checks that constructs are empirically distinct, f2 measures each path's contribution to R2, and `pls_predict()` runs repeated k-fold PLSpredict against a linear-model (LM) benchmark.
+
+```r
+library(plsSEMflow)
+
+d <- pls_data("soil_crop")
+m <- pls_model(
+  measurement = pls_measurement(
+    pls_reflective("SOIL",  c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR",  c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  structural = pls_structural(
+    pls_path("SOIL", "NUTR"), pls_path("SOIL", "VIGOR"),
+    pls_path("NUTR", "VIGOR"), pls_path("VIGOR", "YIELD"),
+    pls_path("NUTR", "YIELD")
+  )
+)
+fit <- pls_fit(m, d, engine = "native")
+
+pls_table(fit, component = "htmt")   # discriminant validity
+pls_table(fit, component = "f2")     # effect sizes
+pred <- pls_predict(fit, folds = 10, repeats = 10, seed = 42)
+pred$summary                         # PLSpredict vs linear-model benchmark
+pls_plot(fit, type = "prediction")
+```
+
+![Example 4: prediction assessment](man/figures/readme-ex4-prediction.svg)
+
+HTMT (all pairs below the 0.85 threshold):
+
+| Pair | HTMT |
+|---|---|
+| NUTR - SOIL | 0.617 |
+| SOIL - VIGOR | 0.626 |
+| NUTR - VIGOR | 0.661 |
+| SOIL - YIELD | 0.458 |
+| NUTR - YIELD | 0.634 |
+| VIGOR - YIELD | 0.718 |
+
+Effect sizes f2:
+
+| Path | f2 |
+|---|---|
+| SOIL -> NUTR | 0.386 |
+| SOIL -> VIGOR | 0.134 |
+| NUTR -> VIGOR | 0.204 |
+| VIGOR -> YIELD | 0.273 |
+| NUTR -> YIELD | 0.093 |
+
+PLSpredict summary (10 folds, 10 repeats):
+
+| Construct | RMSE | LM RMSE | Q2 predict |
+|---|---|---|---|
+| NUTR | 0.850 | 0.853 | 0.275 |
+| VIGOR | 0.770 | 0.778 | 0.407 |
+| YIELD | 0.742 | 0.737 | 0.449 |
+
+Discriminant validity holds (largest HTMT = **0.718**, VIGOR-YIELD). The largest f2 is SOIL -> NUTR (0.386, a large effect); NUTR -> YIELD contributes least (0.093). Out of sample, Q2 predict is positive for every endogenous construct (YIELD = **0.449**), and PLS beats the LM benchmark on RMSE for NUTR and VIGOR but not for YIELD (0.742 vs 0.737) — an honest mixed result: the model explains yield well in sample, yet a plain linear regression predicts it marginally better here.
+
+### Example 5 - Advanced: multigroup analysis (irrigated vs rainfed)
+
+`pls_mga()` fits the native engine separately in two groups and bootstraps the between-group difference of each path. Measurement invariance should be assessed first in real studies (`pls_micom()`); here the contrast is exploratory teaching output.
+
+```r
+library(plsSEMflow)
+
+d <- pls_data("soil_crop")   # column `system`: irrigated (154) vs rainfed (206)
+m <- pls_model(
+  measurement = pls_measurement(
+    pls_reflective("SOIL",  c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR",  c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  structural = pls_structural(
+    pls_path("SOIL", "NUTR"), pls_path("SOIL", "VIGOR"),
+    pls_path("NUTR", "VIGOR"), pls_path("VIGOR", "YIELD"),
     pls_path("NUTR", "YIELD")
   )
 )
 
-fit <- pls_fit(m, d, engine = "native")
-pls_assess(fit)
-
-boot <- pls_bootstrap(fit, R = 1999, seed = 260819)
-pls_table(fit, component = "paths", boot = boot)
-pls_plot(fit, type = "paths", boot = boot)
+mga <- pls_mga(m, d, group = "system", R = 499, seed = 42)
+mga$comparison
+pls_plot_mga(mga)
 ```
 
-For a final manuscript, increase the number of bootstrap replications to a value justified for the study. The package never hard-codes a mandatory final value.
+![Example 5: multigroup path differences](man/figures/readme-ex5-mga.svg)
+
+| Path | Irrigated | Rainfed | Difference | 95% CI | p |
+|---|---|---|---|---|---|
+| SOIL -> NUTR | 0.534 | 0.530 | 0.005 | [-0.146, 0.145] | 0.970 |
+| SOIL -> VIGOR | 0.291 | 0.361 | -0.070 | [-0.253, 0.115] | 0.505 |
+| NUTR -> VIGOR | 0.411 | 0.408 | 0.003 | [-0.160, 0.194] | 0.946 |
+| VIGOR -> YIELD | 0.520 | 0.443 | 0.077 | [-0.094, 0.269] | 0.325 |
+| NUTR -> YIELD | 0.191 | 0.332 | -0.141 | [-0.353, 0.041] | 0.128 |
+
+No path differs significantly between irrigation systems: every difference interval covers zero and the smallest p-value is 0.128 (NUTR -> YIELD, difference **-0.141**, stronger under rainfed). With 154 irrigated and 206 rainfed plots, differences of this size are within bootstrap noise — the correct conclusion is absence of evidence, reported with intervals, not a claim of identical mechanisms.
 
 ### Progressive teaching output
 
@@ -100,7 +342,7 @@ provenance. The legacy interfaces retain their original signatures and default
 language, and are not automatically translated. See the publication vignette
 and `inst/validation/API_CONVENTIONS_2026.md` in the source.
 
-Development status: source audit only, not a CRAN release. The package requires
+Development status: GitHub development checkpoint, not a CRAN release. The package requires
 R >= 4.1.0 for its core; optional engines can require newer R versions. All R
 execution, documentation regeneration and release checks remain local gates.
 
@@ -108,4 +350,4 @@ See `inst/validation/RELEASE_SCOPE_2026.md` in the source for the current scient
 
 ## Local release candidate validation
 
-Development checkpoint 0.1.0.9030 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` or `Rscript --vanilla tools/validate_release.R quick` from an intact extracted source tree. See `tools/VALIDADOR_WINDOWS.md` for full validation, separate evidence logs and mandatory maintainer review. No automatic publication.
+Development checkpoint 0.1.0.9030 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` from an intact extracted source tree. No automatic publication.
