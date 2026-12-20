@@ -14,3 +14,13 @@ Doze infográficos. Os oito primeiros (01–08) foram produzidos para o arquivo 
 - 10_especificacao_ajuste: Especificação, ajuste e CMB
 - 11_dados_faltantes: Dados faltantes
 - 12_selecao_mediacao_condicional: Seleção e mediação condicional
+
+## Série com imagem
+
+A subpasta imagem/ traz uma série ilustrada complementar de dez
+infográficos verticais (PNG, 1024 × 1536 px) sobre as principais funções
+e usos do pacote, com atlas próprio (imagem/atlas-infograficos-imagem.pdf,
+capa e índice mais uma página por infográfico) e textos alternativos em
+imagem/textos_alternativos.md. Nessa série, coeficientes, cargas e demais
+números nas ilustrações são esquemáticos e não representam resultados de
+uma análise real.
