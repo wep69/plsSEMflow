@@ -19,11 +19,21 @@
 #' @return A data frame with publication_notes and publication_settings attributes.
 #' @details Fit components: paths, loadings, weights, reliability, measurement,
 #'   htmt, htmt2, fornell_larcker, cross_loadings, formative_vif, effects,
-#'   direct, indirect, total, mediation, r2, f2, vif, audit and bootstrap_diagnostics.
+#'   direct, indirect, total, mediation, r2, f2, vif, audit, audit_checklist
+#'   and bootstrap_diagnostics.
 #'   The latter extracts the full extended bootstrap table with its actual interval method. Separate result
 #'   components: prediction, prediction_folds, conditional_coefficients,
 #'   conditional_curve, conditional_slopes, engine_comparison, engine_status,
-#'   mga. IPMA and MICOM require validated backend-specific extractors.
+#'   mga, and the diagnostic-layer tables copied unchanged from their result
+#'   objects (numbers are never recomputed): nca and nca_bottleneck from
+#'   [pls_nca()], cipma and cipma_bottleneck from [pls_cipma()], cta from
+#'   [pls_cta()], fit_test (HI95/HI99) from [pls_fit_test()], cmb and
+#'   cmb_marker from [pls_cmb()], missing and missing_patterns from
+#'   [pls_missing()], model_select, model_select_pairwise and
+#'   model_select_cvpat from [pls_model_select()], conditional_mediation and
+#'   conditional_mediation_index from [pls_conditional_mediation()], and
+#'   audit_checklist from a [pls_audit()] result (or a fit, audited with
+#'   default evidence). IPMA and MICOM require validated backend-specific extractors.
 #'   External continuous first-order fits support point estimates and selected input diagnostics and derived effects. cSEM paths support provenance-checked percentile/basic intervals.
 #'   Derived effects use marginal percentile intervals, not necessarily the
 #'   method stored for individual paths. No interval is manufactured for
@@ -41,12 +51,21 @@
 #' tab <- pls_publication_table(fit, component = "paths", boot = boot,
 #'                              lang = "pt")
 #' tab[, c("from", "to", "estimate", "conf_low", "conf_high", "interpretation")]
+#' # Diagnostic-layer tables are copied unchanged from their result objects:
+#' cta <- pls_cta(fit, R = 99L, seed = 1L)
+#' pls_publication_table(cta, component = "cta")[, c("construct", "verdict")]
+#' aud <- pls_audit(fit, representation = "composite", cta = cta)
+#' pls_publication_table(aud, component = "audit_checklist")[, c("item", "status")]
 #' @export
 pls_publication_table <- function(x, component = c("paths", "loadings", "weights",
     "reliability", "measurement", "htmt", "htmt2", "fornell_larcker", "cross_loadings",
     "formative_vif", "effects", "direct", "indirect", "total", "mediation", "r2", "f2", "vif", "audit",
     "prediction", "prediction_folds", "conditional_coefficients", "conditional_curve", "conditional_slopes",
-    "engine_comparison", "engine_status", "mga", "bootstrap_diagnostics"), boot = NULL, lang = c("en", "pt"),
+    "engine_comparison", "engine_status", "mga", "bootstrap_diagnostics",
+    "nca", "nca_bottleneck", "cipma", "cipma_bottleneck", "cta", "fit_test",
+    "cmb", "cmb_marker", "missing", "missing_patterns", "model_select",
+    "model_select_pairwise", "model_select_cvpat", "conditional_mediation",
+    "conditional_mediation_index", "audit_checklist"), boot = NULL, lang = c("en", "pt"),
     interpretation = TRUE, R = 0L, seed = NULL, level = .95, cluster = NULL,
     htmt_ref = .90, vif_ref = 5) {
   component <- match.arg(component); lang <- match.arg(lang)
@@ -136,9 +155,14 @@ pls_publication_table <- function(x, component = c("paths", "loadings", "weights
         if(component=="indirect") e[e$effect %in% c("specific_indirect","total_indirect"),,drop=FALSE] else
         if(component=="total") e[e$effect=="total",,drop=FALSE] else e
       } else s[[component]]
+    } else if (component=="audit_checklist") {
+      aud <- pls_audit(x, lang=lang)
+      dat <- aud$checklist
+      settings <- utils::modifyList(settings,aud$settings,keep.null=TRUE)
+      notes <- c(notes,translate_pub("Reviewer checklist with default evidence only; not_assessed means no evidence was supplied, not approval. Feed pls_audit() with diagnostic objects for a complete checklist.","Checklist do revisor apenas com evid\u00eancia padr\u00e3o; not_assessed significa nenhuma evid\u00eancia fornecida, n\u00e3o aprova\u00e7\u00e3o. Alimente pls_audit() com objetos diagn\u00f3sticos para um checklist completo."))
     } else if (component %in% c("paths","audit")) {
       dat <- pls_table(x,component=component,boot=FALSE)
-    } else .pls_abort("This component requires its separate result object, not a fit.")
+    } else .pls_abort(paste0("Component \"",component,"\" requires its separate result object, not a fit; see ?pls_publication_table."))
     if(path_component && !is.null(boot)) {
       keys <- switch(component,paths=paste0("path::",dat$from," -> ",dat$to),
         loadings=paste0("loading::",dat$construct," =~ ",dat$indicator),
@@ -193,12 +217,64 @@ pls_publication_table <- function(x, component = c("paths", "loadings", "weights
     if("p_two_sided" %in% names(dat)) names(dat)[names(dat)=="p_two_sided"] <- "legacy_tail_proportion"
     settings$engine <- "native"; settings$group_bootstrap <- lapply(x$bootstraps,function(b) list(R=b$R,seed=b$seed,unit=b$unit,level=b$level,interval=b$interval))
     notes <- translate_pub("Exploratory legacy group differences; measurement invariance and independent group sampling must be checked. Tail proportion is not a calibrated p-value.","Diferen\u00e7as explorat\u00f3rias do procedimento legado; verifique invari\u00e2ncia de medi\u00e7\u00e3o e independ\u00eancia dos grupos. Propor\u00e7\u00e3o de cauda n\u00e3o \u00e9 valor de p calibrado.")
+  } else if (component %in% c("nca","nca_bottleneck","cipma","cipma_bottleneck","cta",
+      "fit_test","cmb","cmb_marker","missing","missing_patterns","model_select",
+      "model_select_pairwise","model_select_cvpat","conditional_mediation",
+      "conditional_mediation_index","audit_checklist")) {
+    # Diagnostic-layer tables: copied unchanged from the result object;
+    # numbers are never recomputed here.
+    spec <- switch(component,
+      nca=list(cls="plssem_nca",field="table",fn="pls_nca()"),
+      nca_bottleneck=list(cls="plssem_nca",field="bottleneck",fn="pls_nca()"),
+      cipma=list(cls="plssem_cipma",field="table",fn="pls_cipma()"),
+      cipma_bottleneck=list(cls="plssem_cipma",field="bottleneck",fn="pls_cipma()"),
+      cta=list(cls="plssem_cta",field="table",fn="pls_cta()"),
+      fit_test=list(cls="plssem_fit_test",field="table",fn="pls_fit_test()"),
+      cmb=list(cls="plssem_cmb",field="table",fn="pls_cmb()"),
+      cmb_marker=list(cls="plssem_cmb",field="marker_table",fn="pls_cmb()"),
+      missing=list(cls="plssem_missing",field="table",fn="pls_missing()"),
+      missing_patterns=list(cls="plssem_missing",field="patterns",fn="pls_missing()"),
+      model_select=list(cls="plssem_model_select",field="table",fn="pls_model_select()"),
+      model_select_pairwise=list(cls="plssem_model_select",field="pairwise",fn="pls_model_select()"),
+      model_select_cvpat=list(cls="plssem_model_select",field="cvpat",fn="pls_model_select()"),
+      conditional_mediation=list(cls="plssem_conditional_mediation",field="table",fn="pls_conditional_mediation()"),
+      conditional_mediation_index=list(cls="plssem_conditional_mediation",field="index",fn="pls_conditional_mediation()"),
+      audit_checklist=list(cls="plssem_audit",field="checklist",fn="pls_audit()"))
+    if (!inherits(x,spec$cls))
+      .pls_abort(paste0("Component \"",component,"\" requires a ",spec$fn," result object."))
+    dat <- x[[spec$field]]
+    if (is.null(dat) || (is.data.frame(dat) && !nrow(dat))) {
+      hint <- switch(component,
+        cmb_marker=" Supply marker= to pls_cmb() for the marker table.",
+        model_select_cvpat=" Add \"cvpat_csem\" to criteria in pls_model_select(); native score loss is not CVPAT.",
+        model_select_pairwise=" Request criteria including \"score_loss\" in pls_model_select() for paired score-loss differences.",
+        missing_patterns=" Patterns are recorded by pls_missing() for every method; this object has none.",
+        "")
+      .pls_abort(paste0("Result object has no ",spec$field," table for component \"",component,"\".",hint))
+    }
+    if (!is.null(x$settings)) settings <- utils::modifyList(settings,x$settings,keep.null=TRUE)
+    settings$engine <- if (!is.null(x$settings$engine)) x$settings$engine else "native"
+    notes <- if (!is.null(x$cautions)) x$cautions else character()
+    if (component=="audit_checklist")
+      notes <- c(notes,translate_pub("not_assessed means no evidence was supplied, not approval.","not_assessed significa nenhuma evid\u00eancia fornecida, n\u00e3o aprova\u00e7\u00e3o."))
+    if (component %in% c("nca","nca_bottleneck","cipma","cipma_bottleneck"))
+      notes <- c(notes,translate_pub("Necessity (must-have) complements importance/performance (should-have); it is not sufficiency or causality.","Necessidade (must-have) complementa import\u00e2ncia/performance (should-have); n\u00e3o \u00e9 sufici\u00eancia nem causalidade."))
+    if (component=="fit_test")
+      notes <- c(notes,translate_pub("Decisions compare each discrepancy with HI95/HI99; never report an isolated SRMR < 0.08 verdict.","As decis\u00f5es comparam cada discrep\u00e2ncia com HI95/HI99; nunca relate um veredito isolado de SRMR < 0,08."))
+    if (component=="model_select")
+      notes <- c(notes,translate_pub("BIC/GM are in-sample criteria on estimated scores; Akaike weights derive from BIC differences; cv_score_loss is native construct-score loss, not CVPAT.","BIC/GM s\u00e3o crit\u00e9rios em amostra sobre escores estimados; pesos de Akaike derivam de diferen\u00e7as de BIC; cv_score_loss \u00e9 perda nativa de escore de construto, n\u00e3o CVPAT."))
+    if (component %in% c("conditional_mediation","conditional_mediation_index"))
+      notes <- c(notes,translate_pub("Declared two-stage score formulation; moderator values are in standardized score units of the original sample.","Formula\u00e7\u00e3o two-stage de escores declarada; valores do moderador est\u00e3o em unidades de escore padronizado da amostra original."))
   } else .pls_abort("Unsupported result/component combination; IPMA and MICOM require validated backend-specific extraction.")
   if (!is.data.frame(dat)) .pls_abort("Result does not contain the expected data frame.")
   if (!interpretation && "interpretation" %in% names(dat)) dat$interpretation <- NULL
   # Preserve source language on already calculated interpretations; use requested
   # language only for new notes. Metadata are explicit, not inferred from labels.
-  if(!is.null(settings$R) && settings$R>0L) {
+  diagnostic_component <- component %in% c("nca","nca_bottleneck","cipma","cipma_bottleneck",
+    "cta","fit_test","cmb","cmb_marker","missing","missing_patterns","model_select",
+    "model_select_pairwise","model_select_cvpat","conditional_mediation",
+    "conditional_mediation_index","audit_checklist")
+  if(!diagnostic_component && !is.null(settings$R) && settings$R>0L) {
     fmt <- function(v) if(is.null(v)) translate_pub("not recorded","n\u00e3o registrado") else paste(v,collapse=", ")
     notes <- c(notes,paste0("R = ",fmt(settings$R),"; ",translate_pub("level","n\u00edvel")," = ",fmt(settings$level),
       "; ",translate_pub("method","m\u00e9todo")," = ",fmt(settings$interval),"; ",translate_pub("seed","semente")," = ",fmt(settings$seed),

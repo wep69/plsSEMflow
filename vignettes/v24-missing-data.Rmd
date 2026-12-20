@@ -1,0 +1,169 @@
+---
+title: "Missing Indicator Data: Audit, EM and Multiple Imputation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Missing Indicator Data: Audit, EM and Multiple Imputation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(plsSEMflow)
+fmt <- function(z, d = 3) formatC(z, format = "f", digits = d)
+```
+
+# Purpose
+
+Missing soil-lab results and lost plots are routine in agronomic data, and
+the default complete-case analysis silently assumes the missingness is
+unrelated to everything. `pls_missing()` makes the missing-data decision
+explicit: audit first (percentages, patterns, mechanism diagnostics), then
+a declared treatment -- labelled listwise/mean references, native EM,
+EM-weighting, or multiple-imputation pooling through the optional `mice`
+package (Liu et al., 2025). This vignette introduces missingness into the
+frozen simulated teaching dataset `soil_crop` under a known mechanism, so
+the recovery can be checked against the complete-data fit. Bootstrap counts
+are small and illustrative.
+
+```{r model}
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"),
+                 pls_path("SOIL", "YIELD"))
+)
+fit_complete <- pls_fit(m, d, engine = "native")
+fit_complete$native$paths
+```
+
+# Introduce MAR missingness with known truth
+
+Leaf nitrogen is made missing with probability depending on observed soil
+organic matter: missing at random (MAR) by construction, because the
+driver is observed. About a tenth of the values are removed.
+
+```{r introduce}
+set.seed(260819)
+d_miss <- d
+p_miss <- plogis(-2.6 + 0.9 * as.numeric(scale(d$soil_om)))
+d_miss$leaf_n[runif(nrow(d)) < p_miss] <- NA
+d_miss$soil_cec[sample(nrow(d), 18)] <- NA
+mean(is.na(d_miss$leaf_n))
+```
+
+# Audit before treatment
+
+```{r audit}
+aud_miss <- pls_missing(m, d_miss, method = "audit", seed = 260819L)
+aud_miss$table[aud_miss$table$n_missing > 0,
+               c("indicator", "construct", "n_missing", "pct_missing",
+                 "max_abs_smd", "smd_with")]
+aud_miss$mechanism$verdict
+aud_miss$mechanism$little
+pls_publication_table(aud_miss, component = "missing_patterns")
+```
+
+The largest indicator percentage missing is
+`r fmt(aud_miss$mechanism$max_pct_missing, 1)`% and
+`r fmt(aud_miss$mechanism$pct_cases_incomplete, 1)`% of cases are
+incomplete. Mechanism verdicts are diagnostics, not identification:
+rejecting MCAR (Little, 1988) does not distinguish MAR from MNAR, and not
+rejecting it does not prove MCAR. The MAR/MNAR decision comes from
+knowledge of the data-generating process -- here it is known by
+construction, in the field it must be argued.
+
+# Declared treatments
+
+`em_weight` runs PLS-PM on the EM expected-sufficient-statistics
+correlation matrix (multivariate normal EM under MAR; Dempster, Laird &
+Rubin, 1977): each incomplete case contributes its conditional expectation
+instead of a single imputed value, so no construct scores are produced.
+`listwise` is kept as a labelled reference, never a silent default.
+
+```{r treatments}
+emw <- pls_missing(m, d_miss, method = "em_weight", R = 199L, seed = 260819L)
+lw  <- pls_missing(m, d_miss, method = "listwise",  R = 199L, seed = 260819L)
+paths_of <- function(z) z$table[z$table$component == "path",
+                                c("label", "estimate", "ci_low", "ci_high")]
+paths_of(emw)
+paths_of(lw)
+```
+
+Compare with the complete-data paths above. For SOIL -> NUTR the
+complete-data estimate is
+`r fmt(fit_complete$native$paths$estimate[fit_complete$native$paths$from == "SOIL" & fit_complete$native$paths$to == "NUTR"])`,
+EM-weighting gives
+`r fmt(emw$table$estimate[emw$table$label == "SOIL -> NUTR"])` and listwise
+deletion gives
+`r fmt(lw$table$estimate[lw$table$label == "SOIL -> NUTR"])`.
+Single EM imputation (`method = "em"`) is also available but shrinks the
+variance of imputed cells and tends to optimistic intervals; it is labelled
+as such. Mean substitution is a reference only.
+
+# Multiple imputation pooling
+
+With `method = "mi_boot"` or `"boot_mi"`, imputation is delegated to the
+optional `mice` package (FCS, predictive mean matching by default). The
+pooling rule is declared in the object: the point estimate averages the
+`m` imputations and the interval is the percentile of pooled bootstrap
+draws. Rubin's rules are deliberately not used, because they are not
+compatible with PLS bootstrap inference; within/between variances are
+reported as descriptive diagnostics.
+
+```{r mi, eval=FALSE}
+# Requires the optional mice package; m = 20 is the default.
+mi <- pls_missing(m, d_miss, method = "mi_boot", m = 20L,
+                  R = 999L, seed = 260819L)
+mi$table[mi$table$component == "path", ]
+mi$imputations
+```
+
+# Feeding the reviewer checklist
+
+```{r checklist}
+fit_cc <- pls_fit(m, d_miss, engine = "native")  # complete cases, declared
+aud <- pls_audit(fit_cc, representation = "composite", missing = emw)
+aud$checklist[aud$checklist$item == "missing_data",
+              c("item", "status", "evidence")]
+```
+
+An audit-only `pls_missing()` result keeps the item at `attention` until a
+treatment is chosen; missing values with no result at all stay
+`not_assessed`.
+
+# Limitations to declare
+
+- No method here is consistent under MNAR without an explicit selection or
+  pattern-mixture model.
+- EM and EM-weighting assume multivariate normality under MAR; ordinal
+  indicators are audited but not treated.
+- Only model indicators enter the EM/imputation; auxiliary variables that
+  would make MAR more plausible (block, season, lab batch) are not used.
+- `cluster=` changes only the resampling unit, not the missingness model.
+- EM bootstrap with many patterns can be slow; the `R`/`em_tol` trade-off
+  is declared in the help page.
+
+# Reporting block
+
+Report percentages per indicator and per case, the pattern table, mechanism
+diagnostics with their limits, the chosen method and its assumptions, `m`
+and pooling rule for MI, bootstrap `R`/seed/unit, and a sensitivity
+comparison against listwise deletion when missingness is substantial.
+
+# References
+
+Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood
+from incomplete data via the EM algorithm. *Journal of the Royal
+Statistical Society B*, 39, 1--38.
+
+Little, R. J. A. (1988). A test of missing completely at random for
+multivariate data with missing values. *Journal of the American
+Statistical Association*, 83, 1198--1202.
+
+Liu, Y., Chin, W. W., Cheah, J.-H., Hair, J. F., & Lyu, C. (2025). Missing
+data in PLS-SEM. *Journal of Business Research*, 201, 115739.

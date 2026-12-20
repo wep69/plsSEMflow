@@ -1,6 +1,6 @@
 # plsSEMflow
 
-`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication. Version 0.1.1, MIT license, 86 exported functions and 21 vignettes.
+`plsSEMflow` is an integrated R workflow for partial least squares structural equation modeling (PLS-SEM), designed for research, teaching, model auditing, prediction, and publication-ready communication. Version 0.2.0, MIT license, 94 exported functions and 25 vignettes.
 
 The package is intentionally **R-first**. Python, Julia, SmartPLS, WarpPLS, ADANCO, and spreadsheet-based tools are optional comparison or interoperability targets, not mandatory runtime requirements. The native PLS-PM engine needs only base R; optional engines (cSEM, seminr, plssem, plspm, lavaan, blavaan) and plotting/export helpers (ggplot2, plotly, flextable, officer, among others) live in `Suggests`.
 
@@ -29,7 +29,7 @@ Quick install (no vignettes):
 remotes::install_github("wep69/plsSEMflow")
 ```
 
-Full install, with the 21 vignettes (requires pandoc; slower):
+Full install, with the 25 vignettes (requires pandoc; slower):
 
 ```r
 remotes::install_github("wep69/plsSEMflow", build_vignettes = TRUE)
@@ -51,6 +51,23 @@ pak::pkg_install("wep69/plsSEMflow")
 ## Infographics
 
 Eight methodological infographics (scientific workflow, measurement model, small samples, bootstrap, design and prediction, effects, engines, local validation) ship in `inst/infographics/` as SVG, PDF and PNG, with alternative texts. The compiled atlas is at <https://github.com/wep69/plsSEMflow/blob/main/inst/infographics/atlas-infograficos.pdf>.
+
+## Diagnostic layer (0.2.0)
+
+Version 0.2.0 adds a native diagnostic layer without changing the existing
+API: necessary condition analysis and combined IPMA (`pls_nca()`,
+`pls_cipma()`), confirmatory tetrad analysis, a bootstrap overall-fit test
+against HI95/HI99 and common-method-bias screening (`pls_cta()`,
+`pls_fit_test()`, `pls_cmb()`), missing-data audit and treatments
+(`pls_missing()`: EM, EM-weighting, MI pooling via optional `mice`),
+predictive model selection and conditional mediation
+(`pls_model_select()`, `pls_conditional_mediation()`), a reviewer
+checklist in `pls_audit()` fed by those result objects
+(`not_assessed` means no evidence supplied, never approval), and matching
+`pls_publication_table()` components copied unchanged from the objects.
+Executed vignettes v22--v25 cover the layer end to end. GPL engines remain
+optional `Suggests` adapters reached through `requireNamespace()`; the
+package stays MIT with base-R Imports.
 
 ## Five worked examples
 
@@ -350,4 +367,4 @@ See `inst/validation/RELEASE_SCOPE_2026.md` in the source for the current scient
 
 ## Local release candidate validation
 
-Version 0.1.1 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` from an intact extracted source tree. No automatic publication.
+Version 0.2.0 is not runtime certified. On Windows, run `VALIDAR_WINDOWS.cmd` from an intact extracted source tree. No automatic publication.

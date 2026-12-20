@@ -1,3 +1,77 @@
+# plsSEMflow 0.2.0
+
+* Reporting layer for the diagnostic modules: `pls_audit()` gains a
+  reviewer `$checklist` (construct representation declared as composite vs
+  common factor, CTA or theoretical mode justification, HTMT with bootstrap
+  interval, overall fit test or omission rationale, prediction and CVPAT
+  jointly with each piece labelled as what the package computes --
+  construct-score cross-validation is not indicator PLSpredict and native
+  score loss is not CVPAT -- robustness block for nonnormality,
+  endogeneity, heterogeneity, nonlinearity and heteroskedasticity, common
+  method bias screen, missing-data mechanism/percentage/method, necessity
+  (cIPMA) when IPMA is reported, bootstrap settings, and method-choice
+  sensitivity with estimator, weighting scheme, bootstrap/seed and software
+  versions recorded). Items are `reported`, `attention`, `not_assessed`
+  (no evidence supplied; never approval) or `not_applicable`, and are fed
+  by the result objects above plus declarations. Existing audit fields and
+  signatures are preserved; new arguments default to the previous
+  behaviour. `pls_publication_table()` gains diagnostic components copied
+  unchanged from their objects (bottleneck NCA/cIPMA, CTA verdicts, fit-test
+  HI95/HI99, CMB and marker, missing data and patterns, model selection
+  BIC/Akaike/score-loss/CVPAT, conditional indirect effects and index,
+  audit checklist); numbers are never recomputed. Four executed vignettes
+  (v22 necessity/cIPMA, v23 specification/fit/CMB, v24 missing data, v25
+  model selection and conditional process) and updates to the reviewer,
+  catalog, tutorial and publication vignettes.
+* Validation of the 0.2.0 line (local, R 4.6.2): testthat suite without
+  regression over the 0.1.1 baseline, all vignettes rendered, and
+  `R CMD check --as-cran --no-manual` with the previously declared NOTEs
+  (CRAN incoming feasibility for a new submission and slow cSEM adapter
+  examples); exact counts are recorded in the phase reports. Declared
+  limitations carry over from each module: fixed-score NCA/cIPMA and CMB,
+  CTA non-rejection is not proof of reflective measurement, the native fit
+  test tests the composite representation, missing-data mechanism verdicts
+  are diagnostics and no method is consistent under MNAR without an
+  explicit model, BIC/GM are in-sample score criteria, score loss is not
+  CVPAT, and conditional mediation is a declared two-stage score
+  formulation. Windows/multi-R validation remains outstanding; nothing was
+  submitted to CRAN.
+* Add predictive model selection `pls_model_select()` (native BIC and
+  Geweke-Meese criteria per target equation with a declared saturated
+  reference, Akaike weights from BIC differences, paired native
+  construct-score cross-validation loss labelled as such -- not CVPAT --
+  and indicator-level CVPAT for two candidates through the cSEM adapter)
+  and conditional (moderated) mediation `pls_conditional_mediation()`
+  (declared two-stage score formulation with index of moderated mediation,
+  conditional indirect effects at moderator values, and bootstrap with
+  refit), with `print` methods and bilingual cautions. Same-data and
+  same-target requirements are enforced with actionable errors. No new
+  Imports and no API change to existing functions.
+* Add `pls_missing()` for missing indicator data: extended audit (percentages
+  per variable/case, patterns, Little's MCAR test and missingness-observed
+  associations as diagnostics), labelled listwise/mean reference methods,
+  native EM (multivariate normal, MAR) single imputation, EM-weighting
+  (PLS-PM on the EM expected-sufficient-statistics correlation matrix), and
+  MI-bootstrap / bootstrap-MI pooling through the optional `mice` package
+  (new Suggests; Rubin's rules deliberately not used, percentile pooling of
+  bootstrap draws declared), with `print` method and bilingual cautions.
+  No new Imports and no API change to existing functions.
+* Add native specification, fit, and common-method-bias diagnostics:
+  `pls_cta()` (confirmatory tetrad analysis with indicator borrowing and
+  Benjamini-Hochberg correction), `pls_fit_test()` (Bollen-Stine bootstrap
+  overall-fit test for SRMR/dULS/dG with estimated and saturated structural
+  models explicit, plus a cSEM `testOMF()` adapter route), and `pls_cmb()`
+  (full-collinearity VIF screen and measured latent marker variable
+  diagnostics; no Harman/ULMC proof), with `print` methods and bilingual
+  cautions. No new Imports and no API change to existing functions.
+* Add native necessary condition analysis `pls_nca()` (CE-FDH/CR-FDH ceiling
+  lines, effect size d, permutation test, bottleneck table, NCA-ESSE
+  sensitivity) and combined importance-performance map analysis
+  `pls_cipma()` (native IPMA with declared theoretical bounds plus NCA
+  must-have/should-have classification), with `print` methods and bilingual
+  cautions. `seminrExtras` joins Suggests for cross-validation only; no new
+  Imports and no API change to existing functions.
+
 # plsSEMflow 0.1.1
 
 * Promote the 0.1.0.9030 development checkpoint to a regular release version

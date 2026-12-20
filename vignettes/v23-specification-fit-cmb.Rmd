@@ -1,0 +1,197 @@
+---
+title: "Specification, Overall Fit and Common Method Bias"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Specification, Overall Fit and Common Method Bias}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(plsSEMflow)
+fmt <- function(z, d = 3) formatC(z, format = "f", digits = d)
+```
+
+# Purpose
+
+Three specification questions recur in PLS-SEM review. First, is the
+measurement mode (reflective versus composite/formative) defensible, or was
+it chosen from the correlation matrix? Second, does the model as a whole
+reproduce the indicator correlations, judged by a bootstrap fit test rather
+than an isolated SRMR cut-off? Third, could a common method factor be
+inflating the relations? This vignette runs the native diagnostics
+`pls_cta()`, `pls_fit_test()` and `pls_cmb()` on the frozen simulated
+teaching dataset `soil_crop` and feeds them into the reviewer checklist.
+Resampling counts are small and illustrative; increase them for a
+manuscript, especially for HI99.
+
+```{r model}
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(
+    pls_path("SOIL", "NUTR"), pls_path("NUTR", "VIGOR"),
+    pls_path("VIGOR", "YIELD"), pls_path("SOIL", "YIELD")
+  )
+)
+fit <- pls_fit(m, d, engine = "native")
+```
+
+# Declare the representation first
+
+The native engine estimates composites, including for reflective Mode A
+blocks. A common-factor interpretation needs a consistent estimator (for
+example PLSc through a backend). Declaring the representation is a
+reporting act, so the checklist records it explicitly:
+
+```{r representation}
+aud0 <- pls_audit(fit)
+aud0$checklist[aud0$checklist$item == "construct_representation",
+               c("item", "status")]
+```
+
+Without a declaration the item is `not_assessed` -- the audit never treats
+silence as approval.
+
+# Confirmatory tetrad analysis (CTA-PLS)
+
+For a reflective (common-factor) block, the vanishing tetrads of indicator
+correlations should be zero in the population. `pls_cta()` tests them by
+case bootstrap, borrowing indicators from an adjacent construct when a
+block has only two or three indicators, with Benjamini-Hochberg correction
+within each construct (Gudergan et al., 2008; Cefis et al., 2025).
+
+```{r cta}
+cta <- pls_cta(fit, R = 999L, seed = 260819L)
+pls_publication_table(cta, component = "cta")[
+  , c("construct", "borrowed_from", "n_tetrads", "min_p_adj", "verdict")]
+```
+
+Here every construct is
+`r paste(unique(cta$table$verdict), collapse = "/")`, with smallest adjusted
+p-value `r fmt(min(cta$table$min_p_adj, na.rm = TRUE), 2)`. Read this
+carefully: non-rejection does not prove reflective measurement, and
+rejection does not prove formative measurement -- correlated errors,
+multidimensionality or a misspecified donor construct also produce
+non-vanishing tetrads. Theory decides the mode; CTA is evidence about one
+implication of the reflective claim. Constructs that cannot be tested are
+reported as `not_testable` with a reason, never omitted.
+
+# Overall fit test against HI95/HI99
+
+`pls_fit_test()` compares SRMR, dULS and dG with their bootstrap reference
+quantiles HI95 and HI99 (Bollen-Stine transformation, native refit;
+Beran & Srivastava, 1985; Dijkstra & Henseler, 2015). Estimated and
+saturated structural models are shown side by side, because they answer
+different questions: the saturated model frees the construct correlations,
+the estimated model imposes the structural restrictions.
+
+```{r fit-test}
+ft <- pls_fit_test(fit, R = 99L, seed = 260819L)
+tab_ft <- pls_publication_table(ft, component = "fit_test")
+tab_ft[, c("model", "measure", "estimate", "hi95", "hi99", "decision_95")]
+```
+
+In this teaching fit the estimated-model SRMR is
+`r fmt(tab_ft$estimate[tab_ft$model == "estimated" & tab_ft$measure == "srmr"])`
+against HI95 =
+`r fmt(tab_ft$hi95[tab_ft$model == "estimated" & tab_ft$measure == "srmr"])`,
+so the decision at 95% is
+`r tab_ft$decision_95[tab_ft$model == "estimated" & tab_ft$measure == "srmr"]`.
+That is the honest reading of this simulated example: the composite
+representation the native engine estimates is not the data-generating
+representation of `soil_crop`, and the test says so. Never replace this
+with an isolated "SRMR < 0.08" verdict, and never hide a rejection by
+switching representations after the fact. For a common-factor claim, the
+`engine = "cSEM"` route of `pls_fit_test()` runs the cSEM `testOMF()`
+adapter on a cSEM fit instead of silently re-estimating.
+
+# Common method bias screen
+
+`pls_cmb()` combines the full-collinearity VIF screen (Kock, 2015) with an
+optional measured latent marker variable (Chin et al., 2013). The marker
+must be measured outside the substantive blocks and be theoretically
+unrelated to them. Below, two marker columns are simulated for teaching
+only; in a real study the marker is designed into the instrument.
+
+```{r cmb}
+set.seed(260819)
+d$marker1 <- rnorm(nrow(d))
+d$marker2 <- 0.8 * d$marker1 + rnorm(nrow(d), sd = 0.6)
+fit_mk <- pls_fit(m, d, engine = "native")
+cmb <- pls_cmb(fit_mk, marker = c("marker1", "marker2"),
+               R = 499L, seed = 260819L)
+pls_publication_table(cmb, component = "cmb")
+pls_publication_table(cmb, component = "cmb_marker")[
+  , c("construct", "marker_coefficient", "ci_low", "ci_high", "delta_r2")]
+```
+
+The largest full-collinearity VIF is `r fmt(max(cmb$table$vif), 2)`, against
+the screening threshold of `r cmb$settings$threshold`. The screen is
+insensitive to moderate method effects and can flag genuine substantive
+collinearity; the marker analysis is only as good as the marker. Harman
+single-factor and ULMC procedures are deliberately not implemented as
+proof of absence of common method bias.
+
+# Feeding the reviewer checklist
+
+```{r audit}
+aud <- pls_audit(fit, representation = "composite", cta = cta,
+                 fit_test = ft, cmb = cmb)
+aud$checklist[aud$checklist$item %in% c("construct_representation",
+  "measurement_mode_cta", "overall_fit_test", "common_method_bias"),
+  c("item", "status")]
+```
+
+A rejected fit test keeps the item at `attention`: evidence was supplied,
+and judgement is still required. That is the intended behaviour of the
+checklist -- it records evidence, it does not certify the model.
+
+# Limitations to declare
+
+- CTA borrowing assumes a well-specified adjacent donor; another donor can
+  change the verdict, and power is low below roughly 200 cases.
+- The native fit test tests the composite representation, not a common
+  factor; HI99 is unstable with small `R`.
+- CMB diagnostics use fixed scores and do not propagate measurement
+  uncertainty.
+
+# Reporting block
+
+Report the declared representation per construct, the theoretical mode
+justification with CTA verdicts (donor, correction, `R`, seed), SRMR/dULS/dG
+against HI95/HI99 for estimated and saturated models with the bootstrap
+design, and the CMB screen with marker design when used.
+
+# References
+
+Beran, R., & Srivastava, M. S. (1985). Bootstrap tests and confidence
+regions for functions of a covariance matrix. *Annals of Statistics*,
+13(1), 95--115. doi:10.1214/aos/1176346579
+
+Cefis, M., Angelelli, M., Carpita, M., & Ciavolino, E. (2025).
+Confirmatory tetrad analysis in PLS-SEM: A multiple testing correction
+perspective. *Social Indicators Research*.
+
+Chin, W. W., Thatcher, J. B., Wright, R. T., & Steel, D. (2013).
+Controlling for common method variance in PLS analysis: The measured
+latent marker variable approach. In *New Perspectives in Partial Least
+Squares and Related Methods* (pp. 231--239). Springer.
+
+Dijkstra, T. K., & Henseler, J. (2015). Consistent and asymptotically
+normal PLS estimators for linear structural equations. *Computational
+Statistics & Data Analysis*, 81, 10--23. doi:10.1016/j.csda.2014.07.008
+
+Gudergan, S. P., Ringle, C. M., Wende, S., & Will, A. (2008). Confirmatory
+tetrad analysis in PLS path modeling. *Journal of Business Research*,
+61(12), 1238--1249. doi:10.1016/j.jbusres.2008.02.002
+
+Kock, N. (2015). Common method bias in PLS-SEM: A full collinearity
+assessment approach. *International Journal of e-Collaboration*, 11(4),
+1--10. doi:10.4018/ijec.2015100101

@@ -1,7 +1,7 @@
 Package: plsSEMflow
 Type: Package
 Title: Integrated Partial Least Squares Structural Equation Modeling Workflows
-Version: 0.1.1
+Version: 0.2.0
 Date: 2026-12-19
 Authors@R: c(
     person(given = "Walter Esfrain", family = "Pereira",
@@ -34,6 +34,8 @@ Imports:
 Suggests:
     cSEM,
     seminr,
+    seminrExtras,
+    mice,
     plssem,
     plspm,
     lavaan,

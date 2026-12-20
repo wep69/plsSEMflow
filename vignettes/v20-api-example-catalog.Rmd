@@ -532,3 +532,45 @@ pls_ipma_table(ip, target = "Yield", attributes = "soil1", level = "indicator")
 
 Names above are illustrative; use actual names from the fitted model. The table
 retains backend scales and point estimates only. No automatic range scaling.
+
+## Diagnostic layer (0.2.0): necessity, specification, missing data, selection
+
+```{r api-diagnostic-layer, eval=FALSE}
+# Necessity and combined IPMA (declared theoretical bounds required)
+nca <- pls_nca(fit, target = "YIELD", R = 999L, seed = 260819L)
+cip <- pls_cipma(fit, target = "YIELD", scale_min = bounds_min,
+                 scale_max = bounds_max, R = 999L, seed = 260819L)
+pls_publication_table(nca, component = "nca_bottleneck")
+pls_publication_table(cip, component = "cipma")
+
+# Specification, overall fit (HI95/HI99) and common method bias
+cta <- pls_cta(fit, R = 4999L, seed = 260819L)
+ft  <- pls_fit_test(fit, R = 499L, seed = 260819L)
+cmb <- pls_cmb(fit, marker = c("marker1", "marker2"), R = 999L, seed = 260819L)
+pls_publication_table(cta, component = "cta")
+pls_publication_table(ft, component = "fit_test")
+pls_publication_table(cmb, component = "cmb_marker")
+
+# Missing data: audit first, then a declared treatment
+mis_audit <- pls_missing(m, d_miss, method = "audit")
+mis <- pls_missing(m, d_miss, method = "em_weight", R = 999L, seed = 260819L)
+pls_publication_table(mis, component = "missing")
+
+# Predictive selection and conditional mediation
+sel <- pls_model_select(list(full = fit_full, reduced = fit_reduced),
+                        target = "YIELD", seed = 260819L)
+pls_publication_table(sel, component = "model_select")
+cm <- pls_conditional_mediation(fit_full, from = "SOIL", via = "NUTR",
+                                to = "YIELD", moderator = "VIGOR",
+                                moderated = "b", R = 1999L, seed = 260819L)
+pls_publication_table(cm, component = "conditional_mediation")
+
+# Reviewer checklist fed by the objects above
+aud <- pls_audit(fit, representation = "composite", cta = cta,
+                 fit_test = ft, cmb = cmb, missing = mis, cipma = cip,
+                 ipma_reported = TRUE)
+pls_publication_table(aud, component = "audit_checklist")
+```
+
+Names such as `bounds_min`, `d_miss`, `fit_full` and `fit_reduced` are the
+objects built in vignettes v22--v25, which execute this layer end to end.

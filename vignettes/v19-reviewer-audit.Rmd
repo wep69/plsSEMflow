@@ -198,3 +198,43 @@ The following simulated planning scenario uses prospective path magnitudes, not 
 ```{r}
 pls_sample_size(c(0.2, 0.3, 0.5), n_independent = 30)
 ```
+
+# Reviewer checklist fed by diagnostic objects
+
+Since 0.2.0, `pls_audit()` returns a `$checklist` data frame with one row
+per reporting item: construct representation declared (composite vs common
+factor), CTA or theoretical justification of the measurement mode, HTMT
+with bootstrap interval, overall fit test or omission rationale, prediction
+and CVPAT jointly (labelled as construct-score cross-validation and
+indicator-level CVPAT respectively -- the package does not compute
+indicator-level PLSpredict natively), a robustness block (nonnormality,
+endogeneity, heterogeneity, nonlinearity, heteroskedasticity), common
+method bias screen, missing-data mechanism/percentage/method, necessity
+(cIPMA) when IPMA is reported, bootstrap settings, and method-choice
+sensitivity with estimator, weighting scheme, bootstrap/seed and software
+versions recorded. Each item is `reported`, `attention`, `not_assessed` or
+`not_applicable`; `not_assessed` means no evidence was supplied and is
+never an approval.
+
+```{r reviewer-checklist}
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(pls_path("SOIL", "NUTR"), pls_path("NUTR", "YIELD"))
+)
+fit <- pls_fit(m, d, engine = "native")
+cta <- pls_cta(fit, R = 199L, seed = 260819L)
+aud <- pls_audit(fit, representation = "composite", cta = cta)
+aud$checklist[, c("item", "status")]
+```
+
+Focused vignettes cover each diagnostic family: necessity/cIPMA (v22),
+specification, fit and common method bias (v23), missing data (v24), and
+model selection with conditional mediation (v25). Their result objects are
+exactly what the checklist arguments `cta=`, `fit_test=`, `cmb=`,
+`missing=`, `prediction=`, `cvpat=`, `nca=` and `cipma=` accept, and their
+tables are extracted unchanged with `pls_publication_table()`.

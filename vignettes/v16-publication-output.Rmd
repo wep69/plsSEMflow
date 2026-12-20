@@ -322,3 +322,17 @@ pls_interactive_plot(fit, component="path_diagram", boot=boot,
                      lang="pt", decimal_mark=".")
 pls_present_model(fit, boot=boot, lang="en", decimal_mark=",")
 ```
+
+## Diagnostic-layer publication tables (0.2.0)
+
+`pls_publication_table()` also extracts the diagnostic-layer tables
+unchanged from their result objects -- numbers are copied, never
+recomputed: `nca`/`nca_bottleneck`, `cipma`/`cipma_bottleneck`, `cta`
+(verdict per construct), `fit_test` (estimate against HI95/HI99 with
+decisions), `cmb`/`cmb_marker`, `missing`/`missing_patterns`,
+`model_select` (BIC, Akaike weights, native score loss labelled as such),
+`model_select_pairwise`, `model_select_cvpat`, `conditional_mediation`,
+`conditional_mediation_index`, and `audit_checklist` from a `pls_audit()`
+result. Cautions and settings travel with each table as
+`publication_notes` and `publication_settings` attributes. See vignettes
+v22--v25 for executed examples.

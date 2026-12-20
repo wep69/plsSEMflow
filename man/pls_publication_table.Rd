@@ -11,7 +11,11 @@ pls_publication_table(
     "indirect", "total", "mediation", "r2", "f2", "vif", "audit", "prediction",
     "prediction_folds", "conditional_coefficients", "conditional_curve",
     "conditional_slopes", "engine_comparison", "engine_status", "mga",
-    "bootstrap_diagnostics"),
+    "bootstrap_diagnostics", "nca", "nca_bottleneck", "cipma", "cipma_bottleneck", "cta",
+    "fit_test", "cmb", "cmb_marker", "missing", "missing_patterns", 
+     "model_select",
+    "model_select_pairwise", "model_select_cvpat", "conditional_mediation",
+    "conditional_mediation_index", "audit_checklist"),
   boot = NULL,
   lang = c("en", "pt"),
   interpretation = TRUE,
@@ -58,11 +62,21 @@ are retained. Notes describe the actual procedure and its limitations.
 \details{
 Fit components: paths, loadings, weights, reliability, measurement,
 htmt, htmt2, fornell_larcker, cross_loadings, formative_vif, effects,
-direct, indirect, total, mediation, r2, f2, vif, audit and bootstrap_diagnostics.
+direct, indirect, total, mediation, r2, f2, vif, audit, audit_checklist
+and bootstrap_diagnostics.
 The latter extracts the full extended bootstrap table with its actual interval method. Separate result
 components: prediction, prediction_folds, conditional_coefficients,
 conditional_curve, conditional_slopes, engine_comparison, engine_status,
-mga. IPMA and MICOM require validated backend-specific extractors.
+mga, and the diagnostic-layer tables copied unchanged from their result
+objects (numbers are never recomputed): nca and nca_bottleneck from
+\code{\link[=pls_nca]{pls_nca()}}, cipma and cipma_bottleneck from \code{\link[=pls_cipma]{pls_cipma()}}, cta from
+\code{\link[=pls_cta]{pls_cta()}}, fit_test (HI95/HI99) from \code{\link[=pls_fit_test]{pls_fit_test()}}, cmb and
+cmb_marker from \code{\link[=pls_cmb]{pls_cmb()}}, missing and missing_patterns from
+\code{\link[=pls_missing]{pls_missing()}}, model_select, model_select_pairwise and
+model_select_cvpat from \code{\link[=pls_model_select]{pls_model_select()}}, conditional_mediation and
+conditional_mediation_index from \code{\link[=pls_conditional_mediation]{pls_conditional_mediation()}}, and
+audit_checklist from a \code{\link[=pls_audit]{pls_audit()}} result (or a fit, audited with
+default evidence). IPMA and MICOM require validated backend-specific extractors.
 External continuous first-order fits support point estimates and selected input diagnostics and derived effects. cSEM paths support provenance-checked percentile/basic intervals.
 Derived effects use marginal percentile intervals, not necessarily the
 method stored for individual paths. No interval is manufactured for
@@ -81,4 +95,9 @@ boot <- pls_bootstrap(fit, R = 49L, seed = 1L)
 tab <- pls_publication_table(fit, component = "paths", boot = boot,
                              lang = "pt")
 tab[, c("from", "to", "estimate", "conf_low", "conf_high", "interpretation")]
+# Diagnostic-layer tables are copied unchanged from their result objects:
+cta <- pls_cta(fit, R = 99L, seed = 1L)
+pls_publication_table(cta, component = "cta")[, c("construct", "verdict")]
+aud <- pls_audit(fit, representation = "composite", cta = cta)
+pls_publication_table(aud, component = "audit_checklist")[, c("item", "status")]
 }

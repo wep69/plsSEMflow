@@ -1,0 +1,186 @@
+---
+title: "Necessary Conditions and cIPMA"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Necessary Conditions and cIPMA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(plsSEMflow)
+fmt <- function(z, d = 3) formatC(z, format = "f", digits = d)
+```
+
+# Purpose
+
+A path coefficient answers a sufficiency-flavoured question: *on average*,
+does more of a predictor go with more of the outcome? Agronomy also asks a
+necessity question: is there a minimum level of water, soil quality or crop
+vigor below which a high yield simply does not occur, however favourable
+everything else is? Necessary condition analysis (NCA; Dul, 2016) formalises
+that second question with a ceiling line. Combined importance-performance
+map analysis (cIPMA; Hauff et al., 2024) then puts necessity (must-have)
+next to the usual IPMA importance/performance reading (should-have).
+
+This vignette uses the frozen simulated teaching dataset `soil_crop`
+(360 plots). The numbers illustrate the workflow; they are not field
+evidence. Small permutation counts keep the vignette fast and are declared
+as illustrative; use larger counts for a manuscript.
+
+# Model and fit
+
+```{r model}
+d <- pls_data("soil_crop")
+m <- pls_model(
+  pls_measurement(
+    pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+    pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+    pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+    pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+  ),
+  pls_structural(
+    pls_path("SOIL", "NUTR"), pls_path("NUTR", "VIGOR"),
+    pls_path("VIGOR", "YIELD"), pls_path("SOIL", "YIELD")
+  )
+)
+fit <- pls_fit(m, d, engine = "native")
+```
+
+# Necessary condition analysis
+
+`pls_nca()` works on the construct scores of the converged native fit.
+CE-FDH draws a step ceiling, CR-FDH a straight ceiling through the CE-FDH
+corner points. The effect size `d` is the ceiling zone as a proportion of
+the observed scope; the permutation test shuffles the target scores.
+`predictors = NULL` uses the direct structural predecessors of the target.
+
+```{r nca}
+nca <- pls_nca(fit, target = "YIELD", R = 499L, seed = 260819L)
+nca$table
+```
+
+For VIGOR, the CE-FDH effect size is
+`r fmt(nca$table$d[nca$table$predictor == "VIGOR" & nca$table$ceiling == "ce_fdh"])`
+with permutation p =
+`r fmt(nca$table$p_value[nca$table$predictor == "VIGOR" & nca$table$ceiling == "ce_fdh"])`,
+and for SOIL it is
+`r fmt(nca$table$d[nca$table$predictor == "SOIL" & nca$table$ceiling == "ce_fdh"])`.
+Read `d` descriptively (the 0.1/0.3/0.5 landmarks are Dul's heuristics, not
+decision rules) and always with the permutation result and the bottleneck
+table. Necessity is not sufficiency and not causality: a necessary
+condition can be present while the outcome still fails for other reasons.
+
+# Bottleneck table
+
+The bottleneck table inverts the ceiling: for each outcome level (percent
+of the observed target scope) it gives the minimum predictor level
+required, again as a percent of the observed predictor scope and in score
+units.
+
+```{r bottleneck}
+bn <- pls_publication_table(nca, component = "nca_bottleneck")
+bn[bn$ceiling == "ce_fdh" & bn$outcome_level %in% c(50, 80, 90), ]
+```
+
+At the 80% outcome level, VIGOR must reach at least
+`r fmt(bn$required_percent[bn$predictor == "VIGOR" & bn$ceiling == "ce_fdh" & bn$outcome_level == 80], 1)`%
+of its observed scope. Percentages of an observed scope are not agronomic
+units: translating a bottleneck into, say, millimetres of water or mg/dm3
+of phosphorus requires the raw indicator scale and a defensible mapping
+from score to indicator, which the analyst must supply and declare.
+
+# Sensitivity to extreme observations (ESSE)
+
+Ceilings are sensitive to a few extreme cases. The optional NCA-ESSE
+sensitivity (Becker et al., 2026) removes observations whose joint
+empirical probability is below a threshold and recomputes `d`.
+
+```{r esse}
+nca_esse <- pls_nca(fit, target = "YIELD", R = 0L, esse = TRUE)
+head(nca_esse$esse)
+```
+
+If `d` collapses after removing a handful of cases, report that fragility
+instead of the headline effect size.
+
+# Combined IPMA: must-have next to should-have
+
+`pls_cipma()` adds native IPMA to the NCA. Performance is rescaled to
+0--100 with **declared theoretical bounds** per indicator; there is no
+empirical default, because performance is only as meaningful as the bounds.
+The bounds below are illustrative declarations for this teaching dataset,
+not agronomic recommendations.
+
+```{r cipma}
+bounds_min <- c(soil_om = 0, soil_cec = 0, soil_whc = 0, leaf_n = 0,
+                leaf_p = 0, leaf_k = 0, ndvi = 0, lai = 0, chlorophyll = 0,
+                grain_yield = 0, biomass = 0, harvest_index = 0)
+bounds_max <- c(soil_om = 6, soil_cec = 30, soil_whc = 0.6, leaf_n = 50,
+                leaf_p = 6, leaf_k = 40, ndvi = 1, lai = 8, chlorophyll = 80,
+                grain_yield = 12000, biomass = 20000, harvest_index = 1)
+cip <- pls_cipma(fit, target = "YIELD", scale_min = bounds_min,
+                 scale_max = bounds_max, R = 499L, seed = 260819L)
+pls_publication_table(cip, component = "cipma")
+```
+
+The classification combines both logics: a predictor can be an *important
+driver* (high importance, not necessary), a *bottleneck risk* (necessary,
+lower importance), *top priority* (both), or *low priority* (neither). In
+this teaching fit,
+`r sum(cip$table$necessary)` of the `r nrow(cip$table)` ancestors of YIELD
+are flagged necessary under the primary ceiling, and the priorities are
+`r paste(paste0(cip$table$predictor, " = ", cip$table$priority), collapse = ", ")`.
+High/low importance is relative to the mean of the included predictors, so
+the predictor set must be declared with the table.
+
+# Feeding the reviewer checklist
+
+When an IPMA is reported, the audit checklist asks for necessity evidence.
+Supplying the cIPMA object marks that item as reported; without it, the
+item stays `not_assessed` (never approved by default).
+
+```{r audit}
+aud <- pls_audit(fit, representation = "composite", cipma = cip,
+                 ipma_reported = TRUE)
+aud$checklist[aud$checklist$item == "necessity_cipma",
+              c("item", "status", "evidence")]
+```
+
+# Limitations to declare
+
+- Scores are fixed: measurement and structural uncertainty are not
+  propagated into `d`, the bottleneck levels or the permutation test.
+- The scope is the observed score range, so `d` and bottleneck percents
+  move with extreme observations; ESSE diagnoses, it does not correct.
+- Performance depends entirely on the declared theoretical bounds;
+  negative outer weights make the rescaling hard to interpret and are
+  flagged, never truncated.
+- Importance is the total linear effect over directed routes; interactions
+  do not enter.
+- Only a converged native fit is accepted; backend scores are not silently
+  substituted.
+
+# Reporting block
+
+Report the target and predictor set, ceiling type(s), `d` with its
+permutation `R`, seed and p-value, the bottleneck table, the theoretical
+bounds behind performance, the priority classification rule, ESSE
+sensitivity when extremes drive the ceiling, and the fixed-score
+limitation.
+
+# References
+
+Becker, J.-M., Richter, N. F., Ringle, C. M., & Sarstedt, M. (2026).
+Must-have, or maybe not? A sensitivity-based extension to necessary
+condition analysis. *Journal of Business Research*, 206, 115920.
+
+Dul, J. (2016). Necessary condition analysis (NCA): Logic and methodology
+of "necessary but not sufficient" causality. *Organizational Research
+Methods*, 19(1), 10--52. doi:10.1177/1094428115584005
+
+Hauff, S., Richter, N. F., Sarstedt, M., & Ringle, C. M. (2024). Importance
+and performance in PLS-SEM and NCA: Introducing the combined
+importance-performance map analysis (cIPMA). *Journal of Retailing and
+Consumer Services*, 78, 103723. doi:10.1016/j.jretconser.2024.103723

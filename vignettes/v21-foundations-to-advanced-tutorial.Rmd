@@ -75,6 +75,10 @@ After completing the tutorial, the reader should be able to:
 | 16. Publication | How are results communicated without losing uncertainty? | `pls_plot()`, `pls_table()`, `pls_save_plot()`, `pls_export_xlsx()` |
 | 17. Reproducibility | Can another analyst reproduce the decisions? | `pls_report()`, `pls_export_external()`, `pls_compare_external()` |
 | 18. Teaching/review | How can the workflow be taught or audited? | `pls_tour()`, `pls_audit()` |
+| 19. Necessity | Which conditions are must-have, not only should-have? | `pls_nca()`, `pls_cipma()` |
+| 20. Specification/fit/CMB | Is the mode defensible, does the model fit, is method bias screened? | `pls_cta()`, `pls_fit_test()`, `pls_cmb()` |
+| 21. Missing data | What is missing, why, and under what declared treatment? | `pls_missing()` |
+| 22. Selection/process | Which candidate predicts best, and does the indirect effect depend on a moderator? | `pls_model_select()`, `pls_conditional_mediation()` |
 
 The sequence is deliberate. A user should not start with multigroup analysis because the software offers a button for it, or with a nonlinear relation because the scatterplot looks curved. Each extension must answer a scientific question that exists in the design or mechanism.
 
@@ -1286,7 +1290,25 @@ Before a PLS-SEM result leaves the analysis notebook, thesis, report, or manuscr
 - [ ] out-of-sample prediction assessment when prediction is claimed;
 - [ ] sensitivity to defensible alternative engines or estimators when relevant;
 - [ ] clear separation of simulated teaching results from empirical field evidence;
-- [ ] reproducibility information and session details.
+- [ ] reproducibility information and session details;
+- [ ] construct representation declared (composite vs common factor);
+- [ ] CTA result or theoretical justification of the measurement mode;
+- [ ] HTMT with bootstrap confidence interval;
+- [ ] overall fit test against HI95/HI99, or explicit omission rationale;
+- [ ] prediction and CVPAT jointly, each labelled as what it computes
+      (construct-score cross-validation is not indicator PLSpredict;
+      native score loss is not CVPAT);
+- [ ] robustness block: nonnormality, endogeneity, heterogeneity,
+      nonlinearity, heteroskedasticity;
+- [ ] common method bias screen (full-collinearity VIF and/or marker);
+- [ ] missing-data mechanism diagnostics, percentages and method;
+- [ ] necessity (cIPMA) results when IPMA is reported;
+- [ ] method-choice sensitivity, with estimator, weighting scheme,
+      bootstrap type/seed and software versions recorded.
+
+The `pls_audit()` checklist records exactly these items as `reported`,
+`attention`, `not_assessed` or `not_applicable` when fed with the
+diagnostic result objects; `not_assessed` is never an approval.
 
 # Part XXII. Guided learning sequence
 
@@ -1357,6 +1379,11 @@ After this integrated tutorial, use the focused vignettes in approximately this 
 18. `18-validation-reproducibility.Rmd`
 19. `19-reviewer-audit.Rmd`
 20. `20-api-example-catalog.Rmd`
+21. `21-foundations-to-advanced-tutorial.Rmd` (this tutorial)
+22. `22-necessity-cipma.Rmd`
+23. `23-specification-fit-cmb.Rmd`
+24. `24-missing-data.Rmd`
+25. `25-model-selection-conditional-process.Rmd`
 
 # Appendix B. A single starter script
 

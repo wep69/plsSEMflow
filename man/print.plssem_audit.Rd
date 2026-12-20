@@ -15,7 +15,9 @@
 \code{x}, invisibly.
 }
 \description{
-Prints the issues, warnings and notes of a \code{\link[=pls_audit]{pls_audit()}} result.
+Prints the issues, warnings, notes and reviewer checklist of a
+\code{\link[=pls_audit]{pls_audit()}} result. Checklist items marked \code{not_assessed} have no
+evidence supplied and are not approvals.
 }
 \examples{
 d <- pls_data("soil_crop")

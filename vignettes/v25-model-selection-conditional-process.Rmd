@@ -1,0 +1,177 @@
+---
+title: "Predictive Model Selection and Conditional Mediation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Predictive Model Selection and Conditional Mediation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(plsSEMflow)
+fmt <- function(z, d = 3) formatC(z, format = "f", digits = d)
+```
+
+# Purpose
+
+Two process questions close the diagnostic layer. When several defensible
+structural specifications compete, which one predicts the target construct
+best -- judged by declared criteria, not by which path is significant? And
+when a mediator transmits an effect, does that indirect effect change with
+a moderator? `pls_model_select()` answers the first with native BIC/GM
+criteria, Akaike weights and paired construct-score cross-validation loss,
+plus indicator-level CVPAT through the cSEM adapter.
+`pls_conditional_mediation()` answers the second with conditional indirect
+effects and the index of moderated mediation (Preacher, Rucker & Hayes,
+2007). The data are the frozen simulated teaching dataset `soil_crop`;
+resampling counts are illustrative.
+
+```{r models}
+d <- pls_data("soil_crop")
+meas <- pls_measurement(
+  pls_reflective("SOIL", c("soil_om", "soil_cec", "soil_whc")),
+  pls_reflective("NUTR", c("leaf_n", "leaf_p", "leaf_k")),
+  pls_reflective("VIGOR", c("ndvi", "lai", "chlorophyll")),
+  pls_reflective("YIELD", c("grain_yield", "biomass", "harvest_index"))
+)
+m_full <- pls_model(meas, pls_structural(
+  pls_path("SOIL", "NUTR"), pls_path("NUTR", "VIGOR"),
+  pls_path("VIGOR", "YIELD"), pls_path("SOIL", "YIELD"),
+  pls_path("NUTR", "YIELD")))
+m_reduced <- pls_model(meas, pls_structural(
+  pls_path("SOIL", "NUTR"), pls_path("NUTR", "VIGOR"),
+  pls_path("VIGOR", "YIELD")))
+fit_full <- pls_fit(m_full, d, engine = "native")
+fit_reduced <- pls_fit(m_reduced, d, engine = "native")
+```
+
+# Predictive model selection
+
+Candidates must share the same analysis rows and the same target block;
+divergences abort with the offending model/column named. BIC and the
+Geweke-Meese criterion are computed per target equation on standardised
+scores against a declared saturated reference (Sharma et al., 2019, 2021);
+Akaike weights derive from BIC differences. The cross-validated
+`cv_score_loss` refits each candidate per fold and predicts the target
+construct score from its direct antecedents.
+
+```{r select}
+sel <- pls_model_select(list(full = fit_full, reduced = fit_reduced),
+                        target = "YIELD", folds = 5L, repeats = 4L,
+                        seed = 260819L)
+tab_sel <- pls_publication_table(sel, component = "model_select")
+tab_sel[, c("model", "predictors", "r2", "bic", "akaike_weight", "gm",
+            "cv_score_loss")]
+pls_publication_table(sel, component = "model_select_pairwise")
+sel$selected
+```
+
+The full model has BIC
+`r fmt(tab_sel$bic[tab_sel$model == "full"], 1)` against
+`r fmt(tab_sel$bic[tab_sel$model == "reduced"], 1)` for the reduced model,
+an Akaike weight of
+`r fmt(tab_sel$akaike_weight[tab_sel$model == "full"], 2)`, and the
+paired score-loss difference (full minus reduced) is
+`r fmt(sel$pairwise$mean_loss_diff_1_minus_2, 4)` with paired p =
+`r fmt(sel$pairwise$p_value, 2)`. In words: in this teaching data the
+extra direct paths into YIELD do buy predictive accuracy, and the
+in-sample criteria and the cross-validated loss agree on the full model
+(`r sel$selected$bic` by BIC, `r sel$selected$score_loss` by score loss).
+Agreement is not guaranteed in general -- when criteria disagree, report
+all of them and let the scientific question arbitrate. Weights are
+relative to the candidate set, not posterior model probabilities, and
+selection is not theoretical confirmation.
+
+Label the losses for what they are. `cv_score_loss` is native
+construct-score loss -- it is **not** CVPAT and not indicator-level
+PLSpredict. Indicator-level CVPAT for exactly two candidates runs through
+cSEM:
+
+```{r cvpat, eval=FALSE}
+# Requires the optional cSEM package; re-estimates both candidates with
+# cSEM on the same analysis rows and tests all endogenous indicators.
+sel_cvpat <- pls_model_select(list(full = fit_full, reduced = fit_reduced),
+                              target = "YIELD",
+                              criteria = c("bic", "cvpat_csem"),
+                              folds = 10L, seed = 260819L)
+pls_publication_table(sel_cvpat, component = "model_select_cvpat")
+```
+
+Likewise, `pls_predict()` is construct-score cross-validation against a
+linear-model benchmark, not indicator PLSpredict. The audit checklist
+therefore asks for prediction and CVPAT jointly and labels each piece:
+
+```{r checklist-prediction}
+pred <- pls_predict(fit_reduced, folds = 5L, repeats = 2L, seed = 260819L)
+aud <- pls_audit(fit_reduced, representation = "composite",
+                 prediction = pred)
+aud$checklist[aud$checklist$item == "predictive_assessment",
+              c("item", "status", "evidence")]
+```
+
+Prediction alone stays at `attention` until CVPAT evidence is supplied.
+
+# Conditional (moderated) mediation
+
+Does the indirect effect of SOIL on YIELD through NUTR depend on crop
+VIGOR? The native engine does not estimate latent interactions, so
+`pls_conditional_mediation()` is a declared two-stage score formulation:
+the a- and b-paths are score regressions, the interaction is a product of
+scores, and the bootstrap refits the measurement model so measurement
+uncertainty propagates. Moderator values are in standardised score units
+of the original sample.
+
+```{r conditional}
+cm <- pls_conditional_mediation(fit_full, from = "SOIL", via = "NUTR",
+                                to = "YIELD", moderator = "VIGOR",
+                                moderated = "b", R = 499L, seed = 260819L)
+tab_cm <- pls_publication_table(cm, component = "conditional_mediation")
+tab_cm[, c("moderator_value", "value_label", "a_path", "b_path",
+           "indirect", "conf_low", "conf_high")]
+pls_publication_table(cm, component = "conditional_mediation_index")
+```
+
+The conditional indirect effect moves from
+`r fmt(tab_cm$indirect[1])` at mean - 1 SD of VIGOR to
+`r fmt(tab_cm$indirect[3])` at mean + 1 SD, and the index of moderated
+mediation is `r fmt(cm$index$estimate[1], 4)` with interval
+[`r fmt(cm$index$conf_low[1])`, `r fmt(cm$index$conf_high[1])`]. The index
+interval covering zero means this teaching data show no evidence that the
+indirect effect changes with VIGOR -- report the conditional effects and
+the index together, not a significance label for one moderator value.
+Causal mediation assumptions (no unmeasured confounding of the a- and
+b-paths, correct temporal order) are not tested by any of this machinery.
+
+# Limitations to declare
+
+- BIC/GM are in-sample criteria on estimated scores; `k` counts only the
+  target equation, and GM depends on the declared saturated set.
+- Paired score-loss p-values treat repeated folds as approximately
+  independent; they are a declared approximation.
+- Conditional mediation is two-stage: score-product interaction, fixed
+  moderator values, first-order linear models only. `R = 1999` at this
+  sample size takes roughly half a minute; budget for it.
+
+# Reporting block
+
+Report the candidate set and why each is defensible, the saturated
+reference, BIC/GM/Akaike weights, the paired loss comparison with folds,
+repeats and seed, CVPAT separately when run (labelled indicator-level),
+and for conditional mediation the moderated path(s), moderator values in
+score units, conditional indirect effects with intervals, and the index.
+
+# References
+
+Preacher, K. J., Rucker, D. D., & Hayes, A. F. (2007). Addressing moderated
+mediation hypotheses: Theory, methods, and prescriptions. *Multivariate
+Behavioral Research*, 42(1), 185--227. doi:10.1080/00273170701341316
+
+Sharma, P. N., Sarstedt, M., Shmueli, G., Kim, K. H., & Thiele, K. O.
+(2019). PLS-based model selection: The role of alternative explanations in
+information systems research. *Journal of the Association for Information
+Systems*, 20(4), 346--397. doi:10.17005/1jais.00538
+
+Sharma, P. N., Shmueli, G., Sarstedt, M., Danks, N., & Ray, S. (2021).
+Prediction-oriented model selection in partial least squares path
+modeling. *Decision Sciences*, 52(3), 567--607. doi:10.1111/deci.12329

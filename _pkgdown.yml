@@ -35,6 +35,14 @@ reference:
   - pls_structural_interpret
   - pls_conditional_interpret
   - pls_effects
+  - pls_nca
+  - pls_cipma
+  - pls_cta
+  - pls_fit_test
+  - pls_cmb
+  - pls_missing
+  - pls_model_select
+  - pls_conditional_mediation
 - title: Prediction, groups, and heterogeneity
   contents:
   - pls_test_uncertainty
@@ -96,3 +104,31 @@ reference:
   - pls_data
   - pls_datasets
   - pls_audit
+articles:
+- title: Vignettes
+  contents:
+  - v01-quick-start
+  - v02-construct-conceptualization
+  - v03-measurement-models
+  - v04-structural-models
+  - v05-bootstrap-inference
+  - v06-mediation
+  - v07-moderation-nonlinear
+  - v08-prediction
+  - v09-higher-order
+  - v10-ordinal-categorical
+  - v11-multigroup-micom
+  - v12-multilevel
+  - v13-endogeneity-sensitivity
+  - v14-bayesian-companion
+  - v15-engine-integration
+  - v16-publication-output
+  - v17-agronomic-case-studies
+  - v18-validation-reproducibility
+  - v19-reviewer-audit
+  - v20-api-example-catalog
+  - v21-foundations-to-advanced-tutorial
+  - v22-necessity-cipma
+  - v23-specification-fit-cmb
+  - v24-missing-data
+  - v25-model-selection-conditional-process

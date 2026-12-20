@@ -4,15 +4,92 @@
 \alias{pls_audit}
 \title{Audit a PLS-SEM specification or fitted model}
 \usage{
-pls_audit(x, data = NULL)
+pls_audit(
+  x,
+  data = NULL,
+  representation = NULL,
+  mode_justification = NULL,
+  fit_rationale = NULL,
+  ipma_reported = FALSE,
+  boot = NULL,
+  htmt = NULL,
+  cta = NULL,
+  fit_test = NULL,
+  cmb = NULL,
+  missing = NULL,
+  prediction = NULL,
+  cvpat = NULL,
+  nca = NULL,
+  cipma = NULL,
+  robustness = NULL,
+  method_sensitivity = NULL,
+  lang = c("en", "pt")
+)
 }
 \arguments{
 \item{x}{A \code{plssem_model} or \code{plssem_fit}.}
 
 \item{data}{Optional data when auditing a specification.}
+
+\item{representation}{Declared construct representation: \code{"composite"},
+\code{"common_factor"}, a single value for all constructs, or a named vector
+per construct. Reflective Mode A in the native engine is still a
+composite representation; a common-factor claim needs a consistent
+estimator (for example PLSc through a backend).}
+
+\item{mode_justification}{Theoretical justification of the measurement
+mode, used when no \code{cta} result is supplied.}
+
+\item{fit_rationale}{Explicit rationale for omitting an overall fit test,
+used when no \code{fit_test} result is supplied.}
+
+\item{ipma_reported}{Logical: is an IPMA reported for this model? When
+\code{TRUE}, the checklist asks for necessity (cIPMA/NCA) evidence.}
+
+\item{boot}{Optional bootstrap object from the same fit; defaults to a
+bootstrap attached to the fit.}
+
+\item{htmt}{Optional HTMT bootstrap result: the list returned by
+\code{\link[=pls_measurement_interpret]{pls_measurement_interpret()}} with \code{R > 0}, or a data frame with
+\code{conf_low}/\code{conf_high} columns (for example a publication table).}
+
+\item{cta}{Optional \code{\link[=pls_cta]{pls_cta()}} result.}
+
+\item{fit_test}{Optional \code{\link[=pls_fit_test]{pls_fit_test()}} result.}
+
+\item{cmb}{Optional \code{\link[=pls_cmb]{pls_cmb()}} result.}
+
+\item{missing}{Optional \code{\link[=pls_missing]{pls_missing()}} result.}
+
+\item{prediction}{Optional \code{\link[=pls_predict]{pls_predict()}} result. Note what the package
+computes: construct-score cross-validation against a linear-model
+benchmark, not indicator-level PLSpredict.}
+
+\item{cvpat}{Optional CVPAT evidence: a \code{\link[=pls_model_select]{pls_model_select()}} result with
+a \code{cvpat_csem} criterion, a data frame with \code{statistic}/\code{p_value}, or a
+backend CVPAT result from \code{\link[=pls_cvpat]{pls_cvpat()}}. Native score loss is not CVPAT.}
+
+\item{nca}{Optional \code{\link[=pls_nca]{pls_nca()}} result.}
+
+\item{cipma}{Optional \code{\link[=pls_cipma]{pls_cipma()}} result.}
+
+\item{robustness}{Optional named list with any of \code{nonnormality},
+\code{endogeneity}, \code{heterogeneity}, \code{nonlinearity} and
+\code{heteroskedasticity}; each element is a character summary or a result
+object (for example from \code{\link[=pls_heterogeneity]{pls_heterogeneity()}}, \code{\link[=pls_nonlinear_test]{pls_nonlinear_test()}}
+or \code{\link[=pls_endogeneity]{pls_endogeneity()}}).}
+
+\item{method_sensitivity}{Optional character summary (or list) of
+method-choice sensitivity checks: estimator, weighting scheme,
+bootstrap type/seed and software versions are recorded automatically
+in \verb{$settings}, but sensitivity itself is only \code{reported} when this
+summary is supplied.}
+
+\item{lang}{Language of the checklist labels, evidence and actions.}
 }
 \value{
-A structured audit with issues, warnings and contextual notes.
+A structured audit with issues, warnings, contextual notes, a
+reviewer \verb{$checklist} data frame and recorded \verb{$settings}.
 }
 \description{
 Runs automated specification and data checks (indicator counts, missing
@@ -20,6 +97,17 @@ data, sample size flags) and, for a native fit, estimation diagnostics
 (convergence, loadings, reliability, HTMT and VIF), returning issues,
 warnings and contextual notes. The audit flags points for judgement; it
 does not delete indicators or certify the model.
+}
+\details{
+The returned \verb{$checklist} is a reviewer reporting checklist. Each item is
+\code{reported} (evidence supplied), \code{attention} (evidence supplied but a flag
+or a missing companion piece needs judgement), \code{not_assessed} (no evidence
+supplied; never read as approval), or \code{not_applicable}. Items can be fed
+with the result objects of \code{\link[=pls_cta]{pls_cta()}}, \code{\link[=pls_fit_test]{pls_fit_test()}}, \code{\link[=pls_cmb]{pls_cmb()}},
+\code{\link[=pls_missing]{pls_missing()}}, \code{\link[=pls_predict]{pls_predict()}}, \code{\link[=pls_cvpat]{pls_cvpat()}} or \code{\link[=pls_model_select]{pls_model_select()}},
+\code{\link[=pls_nca]{pls_nca()}} and \code{\link[=pls_cipma]{pls_cipma()}}, plus an HTMT bootstrap result and a
+bootstrap object. Nothing is re-estimated: evidence numbers are copied
+from the supplied objects.
 }
 \examples{
 d <- pls_data("soil_crop")
@@ -33,5 +121,14 @@ m <- pls_model(
 )
 pls_audit(m, data = d)
 fit <- pls_fit(m, d, engine = "native")
-pls_audit(fit)
+aud <- pls_audit(fit)
+aud$checklist[, c("item", "status")]
+# Feed the checklist with diagnostic objects (small R for illustration):
+cta <- pls_cta(fit, R = 99L, seed = 1L)
+ft <- pls_fit_test(fit, R = 29L, seed = 1L)
+aud2 <- pls_audit(fit, representation = "composite", cta = cta,
+                  fit_test = ft, lang = "pt")
+aud2$checklist[aud2$checklist$item \%in\%
+  c("construct_representation", "measurement_mode_cta",
+    "overall_fit_test"), c("item", "status", "evidence")]
 }
