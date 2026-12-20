@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Necessidade e cIPMA</title><desc id="desc">pls_nca e pls_cipma: condição necessária, não só efeito médio. Teto de necessidade (pls_nca): CE-FDH em degraus e CR-FDH linear por cantos delimitam a zona vazia acima dos escores. Efeito d e permutação: d = zona de teto/escopo; necessary exige d ≥ 0,1 e p de permutação &lt; 0,05. Bottleneck e ESSE: Nível do desfecho exige % mínimo do preditor; ESSE testa sensibilidade a extremos. cIPMA: importância × performance: IPMA reescala performance a 0–100 com limites teóricos obrigatórios, sem default empírico. Must-have vs should-have: Must-have é condição necessária; should-have é importante sem ser necessário. Validação executada: Teto de água: necessário 20/20, falsos 0/20; d vs seminrExtras: dif. máx. 5,6e-17. Fonte: relatório da Fase 1 (0.2.0) e vignette v22. Necessidade não é suficiência nem causalidade.</desc>
+<rect width="1600" height="1100" fill="#f4f7f5"/>
+<rect width="1600" height="230" fill="#123c42"/>
+<rect x="68" y="50" width="7" height="126" rx="3" fill="#efb76d"/>
+<text x="94" y="71" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#b9dbd6" >plsSEMflow  •  GUIA VISUAL  •  0.2.0</text>
+<text x="94" y="137" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#ffffff" >Necessidade e cIPMA</text>
+<text x="94" y="185" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0efeb" >pls_nca e pls_cipma: condição necessária, não só efeito médio</text>
+<rect x="68" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="313" r="31" fill="#16736f"/>
+<text x="123" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="171" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Teto de necessidade (pls_nca)</text>
+<text x="171" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >CE-FDH em degraus e CR-FDH linear por cantos</text>
+<text x="171" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >delimitam a zona vazia acima dos escores.</text>
+<rect x="815" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="313" r="31" fill="#16736f"/>
+<text x="870" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">02</text>
+<text x="918" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Efeito d e permutação</text>
+<text x="918" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >d = zona de teto/escopo; necessary exige</text>
+<text x="918" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >d ≥ 0,1 e p de permutação &lt; 0,05.</text>
+<rect x="68" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="540" r="31" fill="#16736f"/>
+<text x="123" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">03</text>
+<text x="171" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Bottleneck e ESSE</text>
+<text x="171" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Nível do desfecho exige % mínimo do preditor;</text>
+<text x="171" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >ESSE testa sensibilidade a extremos.</text>
+<rect x="815" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="540" r="31" fill="#16736f"/>
+<text x="870" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">04</text>
+<text x="918" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >cIPMA: importância × performance</text>
+<text x="918" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >IPMA reescala performance a 0–100 com limites</text>
+<text x="918" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >teóricos obrigatórios, sem default empírico.</text>
+<rect x="68" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="767" r="31" fill="#16736f"/>
+<text x="123" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">05</text>
+<text x="171" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Must-have vs should-have</text>
+<text x="171" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Must-have é condição necessária; should-have</text>
+<text x="171" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >é importante sem ser necessário.</text>
+<rect x="815" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="767" r="31" fill="#16736f"/>
+<text x="870" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">06</text>
+<text x="918" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Validação executada</text>
+<text x="918" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Teto de água: necessário 20/20, falsos 0/20;</text>
+<text x="918" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >d vs seminrExtras: dif. máx. 5,6e-17.</text>
+<rect x="0" y="962" width="1600" height="138" fill="#e3eeea"/>
+<text x="68" y="1001" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#16736f" >NOTA METODOLÓGICA</text>
+<text x="68" y="1034" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#29424a" >Fonte: relatório da Fase 1 (0.2.0) e vignette v22. Necessidade não é suficiência nem causalidade.</text>
+</svg>

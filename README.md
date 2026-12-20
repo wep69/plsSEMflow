@@ -50,7 +50,7 @@ pak::pkg_install("wep69/plsSEMflow")
 
 ## Infographics
 
-Eight methodological infographics (scientific workflow, measurement model, small samples, bootstrap, design and prediction, effects, engines, local validation) ship in `inst/infographics/` as SVG, PDF and PNG, with alternative texts. The compiled atlas is at <https://github.com/wep69/plsSEMflow/blob/main/inst/infographics/atlas-infograficos.pdf>.
+Twelve methodological infographics (scientific workflow, measurement model, small samples, bootstrap, design and prediction, effects, engines, local validation, necessity and cIPMA, specification and fit, missing data, model selection and conditional mediation) ship in `inst/infographics/` as SVG, PDF and PNG, with alternative texts. The compiled atlas is at <https://github.com/wep69/plsSEMflow/blob/main/inst/infographics/atlas-infograficos.pdf>. A four-page cheatsheet mapping all 94 exported functions, including the 0.2.0 diagnostic layer, is at [cheatsheet/plsSEMflow_cheatsheets_0.2.0.pdf](https://github.com/wep69/plsSEMflow/blob/main/cheatsheet/plsSEMflow_cheatsheets_0.2.0.pdf) (source and function map in `inst/cheatsheets/`).
 
 ## Diagnostic layer (0.2.0)
 
@@ -71,7 +71,7 @@ package stays MIT with base-R Imports.
 
 ## Five worked examples
 
-Each example below is self-contained: paste it into an R console with the package installed and it runs as shown (figures need the suggested ggplot2). Examples 1-2 are basic, 3-4 intermediate, 5 advanced. All numbers, tables and figures come from executing exactly this code (fixed seeds) against version 0.1.0.9030 (numbers unchanged in 0.1.1). Examples 2-5 use `soil_crop`, a frozen simulated teaching dataset shipped with the package (360 plots; soil quality, plant nutrition, crop vigor and yield) — teaching data, not field observations.
+Each example below is self-contained: paste it into an R console with the package installed and it runs as shown (figures need the suggested ggplot2). Examples 1-2 are basic, 3-4 intermediate, 5 advanced. All numbers, tables and figures come from executing exactly this code (fixed seeds) against version 0.1.0.9030 (numbers unchanged in 0.1.1 and re-verified unchanged against the 0.2.0 tarball). Examples 2-5 use `soil_crop`, a frozen simulated teaching dataset shipped with the package (360 plots; soil quality, plant nutrition, crop vigor and yield) — teaching data, not field observations.
 
 ### Example 1 - Basic reflective model with known truth (simulation)
 

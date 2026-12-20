@@ -103,3 +103,55 @@ Critérios para liberar a versão candidata 0.1.0.9030.
 - **Liberação:** Revise métodos pendentes, autoria e escopo. Só então decidir submissão ao CRAN.
 
 Fonte: VALIDADOR_WINDOWS e RELEASE_SCOPE_2026. Nenhum check em R foi executado neste ambiente.
+
+## Necessidade e cIPMA
+
+pls_nca e pls_cipma: condição necessária, não só efeito médio.
+
+- **Teto de necessidade (pls_nca):** CE-FDH em degraus e CR-FDH linear por cantos delimitam a zona vazia acima dos escores.
+- **Efeito d e permutação:** d = zona de teto/escopo; necessary exige d ≥ 0,1 e p de permutação < 0,05.
+- **Bottleneck e ESSE:** Nível do desfecho exige % mínimo do preditor; ESSE testa sensibilidade a extremos.
+- **cIPMA: importância × performance:** IPMA reescala performance a 0–100 com limites teóricos obrigatórios, sem default empírico.
+- **Must-have vs should-have:** Must-have é condição necessária; should-have é importante sem ser necessário.
+- **Validação executada:** Teto de água: necessário 20/20, falsos 0/20; d vs seminrExtras: dif. máx. 5,6e-17.
+
+Fonte: relatório da Fase 1 (0.2.0) e vignette v22. Necessidade não é suficiência nem causalidade.
+
+## Especificação, ajuste e CMB
+
+pls_cta, pls_fit_test e pls_cmb antes de interpretar caminhos.
+
+- **CTA: tétradas que se anulam:** pls_cta testa tétradas das correlações: reflexivo anula; formativo, em geral, não.
+- **Empréstimo e correção BH:** Com menos de 4 indicadores, empresta de adjacente reflexivo; BH dentro do construto.
+- **Ajuste global Bollen–Stine:** pls_fit_test compara SRMR, dULS e dG com HI95/HI99 bootstrap, não com corte fixo.
+- **Representação declarada:** Declare compósito ou fator comum (cSEM/PLSc); rejeitar pode refletir a representação.
+- **CMB: VIF total e marcador:** pls_cmb: VIF de colinearidade total (limiar 3,3) e marcador latente medido (MLMV).
+- **Validação executada:** CTA formativo 1,000, reflexivo 0,060; VIF insensível ao método, marcador detecta.
+
+Fonte: relatório da Fase 2 (0.2.0) e vignette v23. Nenhum teste prova ausência de CMB.
+
+## Dados faltantes
+
+pls_missing: auditar o mecanismo antes de tratar.
+
+- **Auditoria primeiro:** method = "audit": % por indicador e caso, padrões, teste de Little e maior SMD.
+- **EM normal sob MAR:** method = "em": imputação única por EM; encolhe variância — IC tende a otimista.
+- **em_weight sem imputar:** PLS-PM ponderado por E[x] e E[xx'] do EM: peso fracionário, sem escores de construto.
+- **MI-Boot e Boot-MI (mice):** mi_boot/boot_mi: FCS via mice (PMM); pooling declarado por percentil dos draws agrupados.
+- **NMAR residual:** Sob NMAR nenhum método é consistente sem modelo de seleção ou pattern-mixture.
+- **Validação executada:** MAR 30%: |viés| médio 0,049 (listwise) cai a 0,006 (mi_boot); 25 reps/cenário.
+
+Fonte: relatório da Fase 3 (0.2.0) e vignette v24. Rejeitar MCAR não identifica o mecanismo.
+
+## Seleção e mediação condicional
+
+pls_model_select, pls_conditional_mediation e pls_audit.
+
+- **BIC e GM por equação:** pls_model_select: BIC/GM da equação do alvo sobre escores, mesmos dados e mesmo alvo.
+- **Pesos de Akaike e CVPAT:** Pesos ∝ exp(−ΔBIC/2), relativos ao conjunto; CVPAT só via cSEM; perda de escore ≠ CVPAT.
+- **Mediação condicional:** pls_conditional_mediation two-stage: a(W)·b(W) com bootstrap e refit a cada réplica.
+- **Índice de mediação moderada:** Índice a3·b1 ou a1·b3 resume como o indireto muda com o moderador; IC percentil.
+- **Checklist pls_audit: 15 itens:** Representação, CTA, HTMT, ajuste, CMB, faltantes, necessidade, bootstrap e mais.
+- **Leitura honesta:** not_assessed nunca é aprovação; BIC/GM 0,990–1,000 e cobertura do índice 0,950.
+
+Fonte: relatórios das Fases 4 e 5 (0.2.0) e vignette v25. Seleção preditiva não confirma teoria.

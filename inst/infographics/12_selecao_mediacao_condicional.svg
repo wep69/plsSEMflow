@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Seleção e mediação condicional</title><desc id="desc">pls_model_select, pls_conditional_mediation e pls_audit. BIC e GM por equação: pls_model_select: BIC/GM da equação do alvo sobre escores, mesmos dados e mesmo alvo. Pesos de Akaike e CVPAT: Pesos ∝ exp(−ΔBIC/2), relativos ao conjunto; CVPAT só via cSEM; perda de escore ≠ CVPAT. Mediação condicional: pls_conditional_mediation two-stage: a(W)·b(W) com bootstrap e refit a cada réplica. Índice de mediação moderada: Índice a3·b1 ou a1·b3 resume como o indireto muda com o moderador; IC percentil. Checklist pls_audit: 15 itens: Representação, CTA, HTMT, ajuste, CMB, faltantes, necessidade, bootstrap e mais. Leitura honesta: not_assessed nunca é aprovação; BIC/GM 0,990–1,000 e cobertura do índice 0,950. Fonte: relatórios das Fases 4 e 5 (0.2.0) e vignette v25. Seleção preditiva não confirma teoria.</desc>
+<rect width="1600" height="1100" fill="#f4f7f5"/>
+<rect width="1600" height="230" fill="#123c42"/>
+<rect x="68" y="50" width="7" height="126" rx="3" fill="#efb76d"/>
+<text x="94" y="71" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#b9dbd6" >plsSEMflow  •  GUIA VISUAL  •  0.2.0</text>
+<text x="94" y="137" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#ffffff" >Seleção e mediação condicional</text>
+<text x="94" y="185" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0efeb" >pls_model_select, pls_conditional_mediation e pls_audit</text>
+<rect x="68" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="313" r="31" fill="#16736f"/>
+<text x="123" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="171" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >BIC e GM por equação</text>
+<text x="171" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >pls_model_select: BIC/GM da equação do alvo</text>
+<text x="171" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >sobre escores, mesmos dados e mesmo alvo.</text>
+<rect x="815" y="259" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="313" r="31" fill="#16736f"/>
+<text x="870" y="322" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">02</text>
+<text x="918" y="322" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Pesos de Akaike e CVPAT</text>
+<text x="918" y="364" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Pesos ∝ exp(−ΔBIC/2), relativos ao conjunto;</text>
+<text x="918" y="396" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >CVPAT só via cSEM; perda de escore ≠ CVPAT.</text>
+<rect x="68" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="540" r="31" fill="#16736f"/>
+<text x="123" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">03</text>
+<text x="171" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Mediação condicional</text>
+<text x="171" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >pls_conditional_mediation two-stage: a(W)·b(W)</text>
+<text x="171" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >com bootstrap e refit a cada réplica.</text>
+<rect x="815" y="486" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="540" r="31" fill="#16736f"/>
+<text x="870" y="549" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">04</text>
+<text x="918" y="549" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Índice de mediação moderada</text>
+<text x="918" y="591" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Índice a3·b1 ou a1·b3 resume como o indireto</text>
+<text x="918" y="623" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >muda com o moderador; IC percentil.</text>
+<rect x="68" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="123" cy="767" r="31" fill="#16736f"/>
+<text x="123" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">05</text>
+<text x="171" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Checklist pls_audit: 15 itens</text>
+<text x="171" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >Representação, CTA, HTMT, ajuste, CMB,</text>
+<text x="171" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >faltantes, necessidade, bootstrap e mais.</text>
+<rect x="815" y="713" width="717" height="204" rx="16" fill="#ffffff" stroke="#d3dfdc" stroke-width="2"/>
+<circle cx="870" cy="767" r="31" fill="#16736f"/>
+<text x="870" y="776" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">06</text>
+<text x="918" y="776" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#123c42" >Leitura honesta</text>
+<text x="918" y="818" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >not_assessed nunca é aprovação; BIC/GM</text>
+<text x="918" y="850" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#29424a" >0,990–1,000 e cobertura do índice 0,950.</text>
+<rect x="0" y="962" width="1600" height="138" fill="#e3eeea"/>
+<text x="68" y="1001" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#16736f" >NOTA METODOLÓGICA</text>
+<text x="68" y="1034" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#29424a" >Fonte: relatórios das Fases 4 e 5 (0.2.0) e vignette v25. Seleção preditiva não confirma teoria.</text>
+</svg>
